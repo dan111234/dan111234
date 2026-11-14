@@ -13,6 +13,7 @@ Keepa API: 한 리스팅의 모든 variation 중 "50+ bought in past month" 제�
 """
 import argparse
 import csv
+import gzip
 import json
 import os
 import sys
@@ -29,7 +30,10 @@ def fetch(key, domain, asins):
     for attempt in range(5):
         try:
             with urllib.request.urlopen(url, timeout=60) as r:
-                data = json.loads(r.read().decode())
+                raw = r.read()
+                if raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                data = json.loads(raw.decode())
         except urllib.error.HTTPError as e:
             body = e.read().decode(errors="replace")
             if e.code == 429:  # 토큰 부족 -> 대기 후 재시도
