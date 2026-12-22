@@ -142,8 +142,8 @@ def set_camera(o,target,dist,az,el,lens,shift=(0,0),fstop=22,focus=None):
     return loc
 def setup_render(res=(1920,1080),samples=128,exposure=0.,look='AgX - Medium High Contrast',threads=0):
     s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.012
-    c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='ACCURATE'
-    c.max_bounces=8; c.glossy_bounces=6; c.diffuse_bounces=3; c.transmission_bounces=2; c.caustics_reflective=False; c.caustics_refractive=False
+    c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter=os.environ.get('PREF','ACCURATE')
+    c.max_bounces=int(os.environ.get('BNC','8')); c.glossy_bounces=min(6,c.max_bounces); c.diffuse_bounces=3; c.transmission_bounces=2; c.caustics_reflective=False; c.caustics_refractive=False
     c.sample_clamp_indirect=4; c.blur_glossy=.5
     s.render.resolution_x,s.render.resolution_y=res; s.render.resolution_percentage=100; s.render.fps=24
     s.render.use_persistent_data=True
