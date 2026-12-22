@@ -1,0 +1,11 @@
+# 원본 사진, 폰트, 렌더 산출물은 커밋하지 않는다 (용량, 비공개 자료)
+00_src/*
+!00_src/asset_manifest.csv
+01_textures/
+02_scenes/fonts/
+02_scenes/__pycache__/
+*.blend
+*.blend1
+03_frames/
+04_final/
+05_qa/*.png
