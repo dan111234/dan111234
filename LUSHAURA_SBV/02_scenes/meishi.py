@@ -162,7 +162,7 @@ def apply(f):
     elif i==2:
         o=105*ease(t/.55)-2.0*math.sin(math.pi*min(max((t-.5)/.14,0),1)); sl=20*ease((t-.58)/.30); pose(hinge,top,o,sl,9*ease((t-.56)/.30))
         c=set_camera(cam,(0,-4,18),lerp(690,665,ease(t)),-30,33,85,shift=(.245,-.005),fstop=32,focus=(0,-18,6))
-        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=3.4; L['pool'].data.energy=.22
+        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=5.6; L['pool'].data.energy=.34
     elif i==4:
         pose(hinge,top,0,0)
         c=set_camera(cam,(0,0,6),lerp(452,447,ease(t)),-18,52,85,shift=(.203,.0),fstop=36)
