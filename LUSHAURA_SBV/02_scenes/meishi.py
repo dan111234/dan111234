@@ -172,7 +172,7 @@ def setup(shot):
         _c['case']=(None,None,None)
         for k,n in enumerate(('songhak','unkaku','sipjangsaeng')): build_case(n,cards=False)[0].location=((k-1)*103*MM,0,0)
     else: _c['case']=build_case('unkaku',cards=shot in (2,'B'))
-    if shot=='B': L['top2']=emit_card('top2',(.62,.5),1.2,(.92,.96,1.0),grad=(1.2,.6))
+    if shot in (2,'B'): L['top2']=emit_card('top2',(.62,.5),1.2,(.92,.96,1.0),grad=(1.2,.6))
     _c['cam']=make_camera()
 def lid_c(t): return 105*ease(t/.55)-2.0*math.sin(math.pi*min(max((t-.5)/.14,0),1))
 def apply(f,hook='A'):
@@ -187,7 +187,8 @@ def apply(f,hook='A'):
         def P(g): u=(g-a)/(b-a-1); pose(hinge,top,lid_c(u),20*ease((u-.58)/.30),9*ease((u-.56)/.30))
         key_pose(f,P)
         c=set_camera(cam,(0,-4,18),lerp(690,665,ease(t)),-30,33,85,shift=(.245,-.005),fstop=32,focus=(0,-18,6))
-        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=5.6; L['pool'].data.energy=.34
+        k=.55/c.z; aim(L['top2'],(-c.x*k,-c.y*k,.55),(0,0,0)); set_str(L['top2'],.62)   # 닫혀 있는 첫 순간에도 문양이 살아 있게
+        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=5.6; L['pool'].data.energy=.40
     elif i==1:   # 3/4. 바닥에 놓인 채 20도 돌며 빛의 색이 분홍에서 청록으로 (떠 보이지 않게 들어 올리지 않는다)
         e=ease(.06+.88*t); root.rotation_euler=(0,0,math.radians(lerp(11,-9,e)))
         c=set_camera(cam,(lerp(-5,5,e),.5,6.5),412,-24,50,85,shift=(0,-.066),fstop=40)
