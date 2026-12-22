@@ -147,22 +147,65 @@ def sweep(L,cam,px,power,h=.30,py=0,roll=14,glow=.17):
     k=h/cam.z; o=L['strip']; x,y=px*MM,py*MM
     loc=Vector((x+(x-cam.x)*k,y+(y-cam.y)*k,h)); aim(o,loc,(x,y,.0065),math.radians(roll)); set_str(o,power); aim(L['glow'],loc+Vector((0,0,.02)),(x,y,.0065),math.radians(roll)); set_str(L['glow'],power*glow)
 EXPO=.2
+HB=tuple(map(float,os.environ.get('HB','-54,50,26').split(',')))   # 훅 B: 카메라 방위, 고도, 뚜껑 각도
+def reflect_at(cam,M,px,py=0):
+    """문양판(행렬 M, 뚜껑 좌표) 위 점과, 카메라에서 봤을 때의 거울 반사 방향"""
+    p=M@Vector((px*MM,(py-AX[0])*MM,(6.9-AX[1])*MM)); n=(M.to_3x3()@Vector((0,0,1))).normalized(); d=(p-cam).normalized()
+    return p,(d-2*d.dot(n)*n)
+def set_col(o,c):
+    next(n for n in o.data.materials[0].node_tree.nodes if n.type=='EMISSION').inputs[0].default_value=(*c,1)
+def mix(a,b,t): return tuple(lerp(x,y,t) for x,y in zip(a,b))
+def key_pose(f,fn):
+    """가동부만 180도 셔터 모션 블러: 앞뒤 프레임까지 키를 넣는다"""
+    h,tp=_c['case'][1:]
+    for g in (f-1,f+1,f):
+        fn(g)
+        for o in (h,tp):
+            if o: o.keyframe_insert('location',frame=g); o.keyframe_insert('rotation_euler',frame=g)
+    bpy.context.scene.frame_set(f)
 SHOTS=[(0,60),(60,132),(132,228),(228,288),(288,360)]
 _c={}
 def setup(shot):
     if _c.get('shot')==shot: return
-    _c.clear(); _c['shot']=shot; L=scene_common(); _c['L']=L; _c['case']=build_case('unkaku',cards=shot==2); _c['cam']=make_camera()
-def apply(f):
-    i=next(k for k,(a,b) in enumerate(SHOTS) if a<=f<b); a,b=SHOTS[i]; t=(f-a)/(b-a-1); setup(i)
+    _c.clear(); _c['shot']=shot; L=scene_common(); _c['L']=L; 
+    if shot==3:
+        _c['case']=(None,None,None)
+        for k,n in enumerate(('songhak','unkaku','sipjangsaeng')): build_case(n,cards=False)[0].location=((k-1)*103*MM,0,0)
+    else: _c['case']=build_case('unkaku',cards=shot in (2,'B'))
+    if shot=='B': L['top2']=emit_card('top2',(.62,.5),1.2,(.92,.96,1.0),grad=(1.2,.6))
+    _c['cam']=make_camera()
+def lid_c(t): return 105*ease(t/.55)-2.0*math.sin(math.pi*min(max((t-.5)/.14,0),1))
+def apply(f,hook='A'):
+    i=next(k for k,(a,b) in enumerate(SHOTS) if a<=f<b); a,b=SHOTS[i]; t=(f-a)/(b-a-1); i='B' if i==0 and hook=='B' else i; setup(i)
+    bpy.context.scene.cycles.seed=f; bpy.context.scene.render.use_motion_blur=i in (2,'B'); bpy.context.scene.render.motion_blur_shutter=.5
     L,(root,hinge,top),cam=_c['L'],_c['case'],_c['cam']
     if i==0:
         d=lerp(352,400,ease(.15+.85*t)); pose(hinge,top,0,0)
         c=set_camera(cam,(0,.5,6.5),d,-4,56,100,shift=(0,-.069),fstop=40)
         place_top(L,c,.60); sweep(L,c,lerp(-62,66,ease(.08+.86*t)),5)
     elif i==2:
-        o=105*ease(t/.55)-2.0*math.sin(math.pi*min(max((t-.5)/.14,0),1)); sl=20*ease((t-.58)/.30); pose(hinge,top,o,sl,9*ease((t-.56)/.30))
+        def P(g): u=(g-a)/(b-a-1); pose(hinge,top,lid_c(u),20*ease((u-.58)/.30),9*ease((u-.56)/.30))
+        key_pose(f,P)
         c=set_camera(cam,(0,-4,18),lerp(690,665,ease(t)),-30,33,85,shift=(.245,-.005),fstop=32,focus=(0,-18,6))
         aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=5.6; L['pool'].data.energy=.34
+    elif i==1:   # 3/4. 바닥에 놓인 채 20도 돌며 빛의 색이 분홍에서 청록으로 (떠 보이지 않게 들어 올리지 않는다)
+        e=ease(.06+.88*t); root.rotation_euler=(0,0,math.radians(lerp(11,-9,e)))
+        c=set_camera(cam,(lerp(-5,5,e),.5,6.5),412,-24,50,85,shift=(0,-.066),fstop=40)
+        col=mix((1,.74,.86),(.66,1,.96),e); set_col(L['top'],col); set_col(L['glow'],col)
+        place_top(L,c,.62); sweep(L,c,lerp(46,-46,e),1.0,glow=.75); set_str(L['strip'],0)
+    elif i==3:   # 3종. 빛 한 줄기가 셋을 이어 지나간다
+        L['pool'].data.energy=1.5; L['pool'].location.z=.42
+        c=set_camera(cam,(0,0,6),lerp(660,628,ease(t)),0,60,70,shift=(0,-.025),fstop=40)
+        L['top'].scale=(1.5,1.2,1); place_top(L,c,.66); L['top'].scale=(1.5,1.2,1); sweep(L,c,lerp(-185,185,ease(.04+.92*t)),5)
+    elif i=='B':   # 훅 B: 첫 1초 안에 열리고, 기운 뚜껑 바깥 문양이 빛을 받는다
+        def P(g): pose(hinge,top,HB[2]*ease((g-1)/23),0)
+        key_pose(f,P); bpy.context.view_layer.update()
+        c=set_camera(cam,(0,2,14),lerp(440,458,ease(t)),HB[0],HB[1],85,shift=(0,-.078),fstop=36,focus=(0,0,14))
+        place_top(L,c,.60); L['key'].data.energy=2.6*ease(f/20)
+        M=Matrix.Translation(Vector((0,AX[0],AX[1]))*MM)@Matrix.Rotation(-math.radians(HB[2]),4,'X')
+        p,r=reflect_at(c,M,0); aim(L['top2'],p+r*.55,p); set_str(L['top2'],.95)
+        u=ease((f-18)/40); p,r=reflect_at(c,M,lerp(-60,60,u)); w=5*min(max((f-16)/8,0),1)
+        for k,v in (('strip',w),('glow',w*.17)): aim(L[k],p+r*(.36 if k=='strip' else .38),p,math.radians(20)); set_str(L[k],v)
     elif i==4:
         pose(hinge,top,0,0)
         c=set_camera(cam,(0,0,6),lerp(452,447,ease(t)),-18,52,85,shift=(.203,.0),fstop=36)
@@ -175,15 +218,16 @@ def neutral(art='unkaku'):
     aim(L['top'],(0,0,3.2),(0,0,0)); L['top'].scale=(3,3,3); set_str(L['top'],0)
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--frames',default='36'); ap.add_argument('--res',default='960x540'); ap.add_argument('--samples',type=int,default=48)
-    ap.add_argument('--out',default=str(R/'03_frames/meishi')); ap.add_argument('--neutral'); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--border'); ap.add_argument('--expo',type=float); ap.add_argument('--force',action='store_true')
+    ap.add_argument('--out',default=str(R/'03_frames/meishi')); ap.add_argument('--neutral'); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--hook',default='A'); ap.add_argument('--every',default='0/1'); ap.add_argument('--border'); ap.add_argument('--expo',type=float); ap.add_argument('--force',action='store_true')
     a=ap.parse_args(); res=tuple(map(int,a.res.split('x'))); out=pathlib.Path(a.out); out.mkdir(parents=True,exist_ok=True)
     if a.neutral: neutral(a.neutral); setup_render(res if a.res!='960x540' else (1254,1254),a.samples,exposure=EXPO if a.expo is None else a.expo,threads=a.threads); render(out/f'neutral_{a.neutral}.png'); sys.exit()
     fr=[]; 
     for p in a.frames.split(','): x=p.split('-'); fr+=range(int(x[0]),int(x[-1])+1)
+    k,n=map(int,a.every.split('/')); fr=fr[k::n]
     for f in fr:
         p=out/f'{f:04d}.png'
         if p.exists() and not a.force: continue
-        apply(f); setup_render(res,a.samples,exposure=EXPO,threads=a.threads)
+        apply(f,a.hook); setup_render(res,a.samples,exposure=EXPO,threads=a.threads)
         if a.border:
             q=bpy.context.scene.render; q.use_border=q.use_crop_to_border=True; q.border_min_x,q.border_min_y,q.border_max_x,q.border_max_y=map(float,a.border.split(','))
         render(p)
