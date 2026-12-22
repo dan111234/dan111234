@@ -14,7 +14,7 @@ def _bsdf(name):
     m=bpy.data.materials.new(name); m.use_nodes=True
     return m,m.node_tree,next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
 def nacre_material(name,art_png,mask_png,film=(280,520),tilt=.13,metal=.85,rough=.28,coat_rough=.03,film_ior=1.33,cell=560):
-    import json; P=json.loads(os.environ.get('NACRE','{}')); film=P.get('film',film); tilt=P.get('tilt',tilt); metal=P.get('metal',metal); rough=P.get('rough',rough); film_ior=P.get('ior',film_ior); cell=P.get('cell',cell)
+    import json; P=json.loads(os.environ.get('NACRE','{}')); film=P.get('film',film); tilt=P.get('tilt',tilt); metal=P.get('metal',metal); rough=P.get('rough',rough); film_ior=P.get('ior',film_ior); cell=P.get('cell',cell); sat=P.get('sat',1.4); gain=P.get('gain',1.3)
     m,nt,b=_bsdf(name); N,L=nt.nodes,nt.links
     def tex(p,data=False):
         n=N.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(str(p)); n.interpolation='Cubic'; n.extension='EXTEND'
@@ -25,7 +25,10 @@ def nacre_material(name,art_png,mask_png,film=(280,520),tilt=.13,metal=.85,rough
         if isinstance(k,(int,float)): n.inputs[1].default_value=k
         else: L.new(k,n.inputs[1])
         return n.outputs[0]
-    M=tex(mask_png,True).outputs['Color']; L.new(tex(art_png).outputs['Color'],b.inputs['Base Color'])
+    M=tex(mask_png,True).outputs['Color']; ac=tex(art_png).outputs['Color']
+    if (sat,gain)!=(1.0,1.0):   # AgX 가 낮추는 채도와 밝기를 되돌리는 보정. 결과가 원본 사진을 넘지 않게 color_check.py 로 맞춘다
+        hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=sat; hs.inputs['Value'].default_value=gain; L.new(ac,hs.inputs['Color']); ac=hs.outputs[0]
+    L.new(ac,b.inputs['Base Color'])
     L.new(mul(M,metal),b.inputs['Metallic']); b.inputs['Roughness'].default_value=rough; L.new(M,b.inputs['Specular IOR Level'])
     co=N.new('ShaderNodeTexCoord').outputs['Object']
     no=N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=160; L.new(co,no.inputs['Vector'])

@@ -75,7 +75,7 @@ def build_case(art='unkaku',cards=True):
             P+=arcs[k]; a,b=arcs[k][-1],arcs[(k+1)%4][0]; nn=ny if k%2==0 else nx
             P+=[(lerp(a[0],b[0],t/nn),lerp(a[1],b[1],t/nn)) for t in range(1,nn)]
         return P
-    O=lambda i:outline(91.4,lh,lc,4.2,.4,i); H=lambda i:outline(PAN[0],PAN[1],PAN[2],PAN[3],PAN[3],i)
+    O=lambda i:outline(91.4,lh+i,lc+i/2,4.2,.4,i); H=lambda i:outline(PAN[0],PAN[1],PAN[2],PAN[3],PAN[3],i)
     rel=lambda P,z:[(x,y-AX[0],(z(y) if callable(z) else z)-AX[1]) for x,y in P]
     # 아래로 접힌 테두리: 앞은 4.45까지, 옆은 5.4, 뒤는 없음
     zb=lambda y:lerp(lerp(4.12,5.42,s01(y,-26.2,-22.5)),6.0,s01(y,19,22))
@@ -85,7 +85,7 @@ def build_case(art='unkaku',cards=True):
     # 뒤쪽 말림
     pr=[]; 
     for a in [90,82,74,66,58,50,42,34,26,18,10]: pr.append((RA*math.cos(math.radians(a)),RA*math.sin(math.radians(a))))
-    pi=[(y*(1-.42/RA),z*(1-.42/RA)) for y,z in reversed(pr)]; prof=[(-.38,RA)]+pr+pi+[(-.38,RA-.42)]
+    pi=[(y*(1-.42/RA),z*(1-.42/RA)) for y,z in reversed(pr)]; prof=pr+pi
     back=loft('lid_back',[[(x,y*s,z*s) for y,z in prof] for x,s in ((-45.7,.97),(-45.55,1),(45.55,1),(45.7,.97))],steel,smooth=35)
     # 손잡이: 사진처럼 S 곡선으로 좁아지고 아래로 말린다
     path=[(-26.0,6.25),(-26.8,6.25),(-27.6,6.17),(-28.4,5.92),(-29.1,5.45),(-29.6,4.85),(-29.95,4.1),(-30.15,3.3),(-30.3,2.7),(-30.55,2.35),(-30.85,2.25)]
@@ -132,8 +132,8 @@ def scene_common():
     L['strip']=emit_card('strip',(.013,.34),8,(1,.97,.92))                 # 문양 위를 지나가는 얇은 띠 (폭 방향으로 부드럽게 사라짐)
     L['glow']=emit_card('glow',(.15,.45),.9,(1,.98,.95))                    # 띠와 함께 움직이는 넓고 약한 빛: 자개만 깨어나고 검정은 유지
     ky=bpy.data.lights.new('key','AREA'); ky.shape='DISK'; ky.size=.10; ky.color=(1,.96,.90); ky.energy=0; L['key']=link(bpy.data.objects.new('key',ky)); aim(L['key'],(-.44,-.42,.21),(0,-.01,0))
-    pl=bpy.data.lights.new('pool','AREA'); pl.shape='DISK'; pl.size=.22; pl.color=(.80,.89,1); pl.energy=.62; L['pool']=link(bpy.data.objects.new('pool',pl))
-    L['pool'].visible_glossy=False; aim(L['pool'],(-.05,.10,.36),(0,.02,0))
+    pl=bpy.data.lights.new('pool','AREA'); pl.shape='DISK'; pl.size=.16; pl.color=(.80,.89,1); pl.energy=.72; L['pool']=link(bpy.data.objects.new('pool',pl))
+    L['pool'].visible_glossy=False; aim(L['pool'],(-.04,.09,.225),(.005,.01,0))
     aim(L['left'],(-.62,.05,.32),(0,0,0)); aim(L['right'],(.62,.18,.30),(0,0,0)); aim(L['front'],(0,-1.05,.12),(0,0,.06))
     return L
 def place_top(L,cam,strength,h=.55,off=(0,0)):
@@ -158,15 +158,15 @@ def apply(f):
     if i==0:
         d=lerp(352,400,ease(.15+.85*t)); pose(hinge,top,0,0)
         c=set_camera(cam,(0,.5,6.5),d,-4,56,100,shift=(0,-.069),fstop=40)
-        place_top(L,c,.40); sweep(L,c,lerp(-62,66,ease(.08+.86*t)),5)
+        place_top(L,c,.60); sweep(L,c,lerp(-62,66,ease(.08+.86*t)),5)
     elif i==2:
         o=105*ease(t/.55)-2.0*math.sin(math.pi*min(max((t-.5)/.14,0),1)); sl=20*ease((t-.58)/.30); pose(hinge,top,o,sl,9*ease((t-.56)/.30))
         c=set_camera(cam,(0,-4,18),lerp(690,665,ease(t)),-30,33,85,shift=(.245,-.005),fstop=32,focus=(0,-18,6))
-        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=4.5
+        aim(L['top'],(-.55,.45,.62),(0,0,.02)); set_str(L['top'],1.0); set_str(L['right'],0); set_str(L['strip'],0); set_str(L['glow'],0); set_str(L['front'],.8); L['key'].data.energy=3.4; L['pool'].data.energy=.22
     elif i==4:
         pose(hinge,top,0,0)
         c=set_camera(cam,(0,0,6),lerp(452,447,ease(t)),-18,52,85,shift=(.203,.0),fstop=36)
-        place_top(L,c,.46); sweep(L,c,lerp(-30,-8,t),3.5)
+        place_top(L,c,.72); sweep(L,c,lerp(-30,-8,t),3.5)
 def neutral(art='unkaku'):
     """문양 검사용: 정면, 중립 조명"""
     L=scene_common(); build_case(art,cards=False); cam=make_camera(); set_world((1,1,1),1.0)
@@ -175,9 +175,9 @@ def neutral(art='unkaku'):
     aim(L['top'],(0,0,3.2),(0,0,0)); L['top'].scale=(3,3,3); set_str(L['top'],0)
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--frames',default='36'); ap.add_argument('--res',default='960x540'); ap.add_argument('--samples',type=int,default=48)
-    ap.add_argument('--out',default=str(R/'03_frames/meishi')); ap.add_argument('--neutral'); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--border'); ap.add_argument('--force',action='store_true')
+    ap.add_argument('--out',default=str(R/'03_frames/meishi')); ap.add_argument('--neutral'); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--border'); ap.add_argument('--expo',type=float); ap.add_argument('--force',action='store_true')
     a=ap.parse_args(); res=tuple(map(int,a.res.split('x'))); out=pathlib.Path(a.out); out.mkdir(parents=True,exist_ok=True)
-    if a.neutral: neutral(a.neutral); setup_render(res if a.res!='960x540' else (1254,1254),a.samples,threads=a.threads); render(out/f'neutral_{a.neutral}.png'); sys.exit()
+    if a.neutral: neutral(a.neutral); setup_render(res if a.res!='960x540' else (1254,1254),a.samples,exposure=EXPO if a.expo is None else a.expo,threads=a.threads); render(out/f'neutral_{a.neutral}.png'); sys.exit()
     fr=[]; 
     for p in a.frames.split(','): x=p.split('-'); fr+=range(int(x[0]),int(x[-1])+1)
     for f in fr:
