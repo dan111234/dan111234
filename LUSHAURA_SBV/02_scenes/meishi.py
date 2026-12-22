@@ -201,7 +201,7 @@ def apply(f,hook='A'):
     elif i=='B':   # 훅 B: 첫 1초 안에 열리고, 기운 뚜껑 바깥 문양이 빛을 받는다
         def P(g): pose(hinge,top,HB[2]*ease((g-1)/23),0)
         key_pose(f,P); bpy.context.view_layer.update()
-        c=set_camera(cam,(0,2,14),lerp(440,458,ease(t)),HB[0],HB[1],85,shift=(0,-.078),fstop=36,focus=(0,0,14))
+        c=set_camera(cam,(0,2,14),lerp(490,508,ease(t)),HB[0],HB[1],85,shift=(0,-.085),fstop=36,focus=(0,0,14))
         place_top(L,c,.60); L['key'].data.energy=2.6*ease(f/20)
         M=Matrix.Translation(Vector((0,AX[0],AX[1]))*MM)@Matrix.Rotation(-math.radians(HB[2]),4,'X')
         p,r=reflect_at(c,M,0); aim(L['top2'],p+r*.55,p); set_str(L['top2'],.95)
