@@ -42,7 +42,7 @@ def pose(lev,C,pull,e):
 def spring(t):
     """빠르게 나와 끝에서 부드럽게 멈춘다"""
     t=min(max(t,0),1); return 1-(1-t)**3*(1+1.2*t) if t<1 else 1
-def out_c(u): return [spring((u-2-3*k)/18) for k in range(5)]          # u: 레버를 당긴 뒤 지난 프레임. 뒤쪽 카드부터 3프레임 간격
+def out_c(u): return [spring((u-1)/11)]*5          # u: 레버를 당긴 뒤 지난 프레임. 실물처럼 다섯 장이 레버와 함께 한 번에 나온다
 def stone():
     m=plain_material('stone',(.036,.038,.042),rough=.50,spec=.34,tint=(.80,.88,1),grain=.75,grain_scale=520); nt=m.node_tree; N,L=nt.nodes,nt.links; b=next(n for n in N if n.type=='BSDF_PRINCIPLED')
     co=N.new('ShaderNodeTexCoord').outputs['Object']; no=N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=170; no.inputs['Detail'].default_value=10; no.inputs['Roughness'].default_value=.80; L.new(co,no.inputs['Vector'])
@@ -80,7 +80,7 @@ def apply(f,hook='A'):
     s=bpy.context.scene; s.cycles.seed=f; s.render.use_motion_blur=i in (0,2,'B'); s.render.motion_blur_shutter=.5
     L,(root,lev,C),cam=_c['L'],_c['c'],_c['cam']
     if i==0:      # 레버 -> 카드 5장이 계단처럼
-        key_pose(f,lambda g:pose(lev,C,ease((g-8)/8),out_c(g-8)))
+        key_pose(f,lambda g:pose(lev,C,ease((g-8)/7),out_c(g-8)))
         c=set_camera(cam,(lerp(0,-9,ease((f-6)/40)),-1,5),lerp(436,424,ease(t)),-22,47,85,shift=(0,-.070),fstop=40)
         B.place_top(L,c,.62); lit(L['strip'],c,mm(lerp(-58,60,ease(.10+.80*t)),0,TOP),UP,.33,4,14); lit(L['glow'],c,mm(lerp(-58,60,ease(.10+.80*t)),0,TOP),UP,.35,.8,14); L['key'].data.energy=1.6
     elif i==1:    # 여의주에서 시작한 빛이 용의 몸을 따라
@@ -88,7 +88,7 @@ def apply(f,hook='A'):
         c=set_camera(cam,(lerp(-4,-8,e),lerp(0,1,e),6),lerp(438,446,e),lerp(-6,-15,e),58,100,shift=(0,-.086),fstop=36)
         B.place_top(L,c,.42); k=ease(t/.12); p=mm(x,y,TOP); lit(L['spot'],c,p,UP,.30,2.6*lerp(.5,1,k)); lit(L['line'],c,p,UP,.29,5*k,lerp(10,60,e)); B.set_str(L['strip'],0); B.set_str(L['glow'],0)
     elif i==2:    # 다시 들어간다. 낮은 옆모습
-        def P(g): u=g-a; pose(lev,C,1-ease((u-34)/12),[1-ease((u-8-2.5*(4-k))/24) for k in range(5)])
+        def P(g): u=g-a; q=1-ease((u-12)/26); pose(lev,C,q,[q]*5)
         key_pose(f,P)
         c=set_camera(cam,(-6,-4,8),lerp(440,428,ease(t)),-41,26,85,shift=(0,-.058),fstop=36,focus=(-20,-20,6))
         lit(L['top'],c,mm(0,0,TOP),UP,.70,.34); lit(L['strip'],c,mm(lerp(40,-40,ease(.05+.9*t)),0,TOP),UP,.45,3.5,20); B.set_str(L['glow'],0); L['key'].data.energy=2.4; B.set_str(L['front'],1.0); B.set_str(L['right'],0)
@@ -101,7 +101,7 @@ def apply(f,hook='A'):
         c=set_camera(cam,(0,0,6),lerp(540,534,ease(t)),-18,52,85,shift=(.221,.0),fstop=36)
         B.place_top(L,c,.72); x=lerp(-30,-8,t); lit(L['strip'],c,mm(x,0,TOP),UP,.33,3.2,14); lit(L['glow'],c,mm(x,0,TOP),UP,.35,.6,14)
     elif i=='B':  # 용의 얼굴 -> 뒤로 빠지며 1.5초에 카드가 나온다
-        key_pose(f,lambda g:pose(lev,C,ease((g-32)/7),[spring((g-36-2*k)/14) for k in range(5)]))
+        key_pose(f,lambda g:pose(lev,C,ease((g-34)/7),out_c(g-34)))
         e=ease((f-10)/38); c=set_camera(cam,(lerp(2,-9,e),lerp(2.5,-1,e),6),lerp(318,428,e),lerp(-8,-22,e),lerp(58,48,e),85*lerp(1.12,1,e),shift=(0,lerp(-.146,-.072,e)),fstop=40)
         B.place_top(L,c,lerp(.40,.62,e)); k=ease(f/66); x,y=lerp(-6.5,3,k),lerp(-.5,2,k); q=lerp(.7,3.4,k); L['spot'].scale=(q,q,1); lit(L['spot'],c,mm(x,y,TOP),UP,.30,lerp(2.2,.95,k)); L['spot'].scale=(q,q,1); B.set_str(L['strip'],0); B.set_str(L['glow'],0); L['key'].data.energy=lerp(.5,1.6,ease(f/50))
 if __name__=='__main__':
