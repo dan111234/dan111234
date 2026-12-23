@@ -7,7 +7,7 @@ SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、�
  card=['レバーを引くと、スッと。','龍を、ポケットに。','龍が目を覚ます、螺鈿。','カード最大7枚','アルミ製スライド式','LUSHAURA','螺鈿のカードケース'],
  jbox=['この箱、まんなかから開きます。','閉じれば、ひとつの箱。','隠れていた、4つの引き出し。','指輪もピアスも、ひとつずつ。','木製・約14×7×7cm','LUSHAURA','螺鈿の宝石箱'],
  pen=['指先に、龍を。','一本に、龍が宿る。','漆黒に浮かぶ、螺鈿の輝き。','全長 約13cm','ギフトケース付き','LUSHAURA','螺鈿のボールペン'])   # 콘티 원문에서 옮긴 기준 문구
-CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288],jbox=([24] if hook=='B' else [])+[72,156,240,288],pen=[60,144,216,288]); LIGHT=prod in C.COL; res=[]
+CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288],jbox=([24] if hook=='B' else [])+[72,156,228,288],pen=[60,144,216,288]); LIGHT=prod in C.COL; res=[]
 def ck(n,ok,v): res.append((n,ok,v)); print('PASS' if ok else 'FAIL',n,v)
 j=json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
 v=next(s for s in j['streams'] if s['codec_type']=='video'); au=next((s for s in j['streams'] if s['codec_type']=='audio'),None); W,H=int(v['width']),int(v['height'])

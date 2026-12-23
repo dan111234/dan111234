@@ -131,14 +131,15 @@ def floor_line(D,cam,px,y,v,g):
     m=Vector((cam.x,2*y*MM-cam.y,0)); p=mm(px,y,0); d=(p-m).normalized()
     for k,q,z in (('fstrip',v,2),('fglow',g,1.5)): o=D[k]; o.location=p+d*.205+mm(0,0,z); o.rotation_euler=(0,0,math.atan2(d.y,d.x)-math.pi/2); set_str(o,q)
 UP=Vector((0,0,1)); FR=Vector((0,-1,0)); EXPO=.05
-SHOTS=[(0,72),(72,156),(156,240),(240,288),(288,360)]; CUTB=24; _c={}
+FL=.9   # 반사판과 빛줄기를 이 밝기(바닥과 비슷한 밝기) 아래로는 낮추지 않는다. 0까지 낮췄다가 끄면 반사가 바닥으로 바뀌는 순간 화면이 튄다
+SHOTS=[(0,72),(72,156),(156,228),(228,288),(288,360)]; CUTB=24; _c={}
 def setup(shot):
     if _c.get('shot')==shot: return
     global SUN; SUN=Vector((-.36,-.62,.80) if shot==4 else (-.60,-.42,.80)).normalized()   # 엔드카드만 해를 앞쪽으로 돌려 그림자가 글자 자리로 가지 않게 한다
     _c.clear(); _c['shot']=shot; _c['D']=scene_common(); N=_c['N']=build_nabi()
     if shot in (2,3,'B'): jewels(N)
     if shot==4:
-        N['root'].location=mm(-119,-118,0)
+        N['root'].location=mm(-130,-118,0)
         for n,x,y,r in (('hak',-168,86,12),('songhak',-26,100,2),('mokdan',134,92,-11)): m=build_mini(n); m.location=mm(x,y,0); m.rotation_euler=(0,0,math.radians(r))
         N['root'].rotation_euler=(0,0,math.radians(8))
     _c['cam']=make_camera()
@@ -159,11 +160,11 @@ def apply(f,hook='A'):
         else: pose(N,0,0)
         c=set_camera(cam,(0,-10,33),lerp(520,500,ease(f/71)),0,24,70,shift=(0,-.050),fstop=32)
         dg=math.radians(op(f)) if i==0 else 0; x=lerp(-85,95,ease((f+4)/46)); p=mm(x,-35,38)
-        floor_card(D,-36,1.15*(1-ease((op(f) if i==0 else 0)/14))+.001); k=1-ease((op(f) if i==0 else 0)/14); floor_line(D,c,x,-36,6*k,1.1*k); lit(D['top'],c,mm(0,0,70),UP,.7,.42)
+        k=1-ease((op(f) if i==0 else 0)/14); floor_card(D,-36,lerp(FL,1.15,k)); floor_line(D,c,x,-36,lerp(FL,6,k),lerp(FL,1.1,k)); lit(D['top'],c,mm(0,0,70),UP,.7,.42)
     elif i==1:
         anim(f,lambda g:pose(N,op(g),90)); y=fpos(N).y
         c=set_camera(cam,(0,-20,33),lerp(500,470,ease(t)),0,22,70,shift=(0,-.050),fstop=32)
-        k=ease((op(f)-74)/16); floor_card(D,y-1,1.15*k); lit(D['top'],c,mm(0,0,70),UP,.7,.42); u=ease((f-106)/44); floor_line(D,c,lerp(-100,100,u),y-1,6*k,1.1*k)
+        k=ease((op(f)-74)/16); floor_card(D,y-1,lerp(FL,1.15,k)); lit(D['top'],c,mm(0,0,70),UP,.7,.42); u=ease((f-106)/44); floor_line(D,c,lerp(-100,100,u),y-1,lerp(FL,6,k),lerp(FL,1.1,k))
     elif i==2 or i=='B':
         if i==2: q=lambda g:dict(l_lo=47*ease((g-162)/30),r_up=44*ease((g-184)/30)); e=ease((f-156)/60)
         else: q=lambda g:dict(l_lo=0,r_up=42*ease((g-CUTB-1)/20)); e=1
@@ -173,10 +174,10 @@ def apply(f,hook='A'):
         floor_card(D,y-1,1.15); lit(D['top'],c,mm(0,y+30,70),UP,.7,.42); D['fill'].data.energy=1.1; aim(D['fill'],mm(60,y-160,330),mm(0,y-20,20))
         if i=='B': floor_line(D,c,lerp(-90,90,ease((f-CUTB)/40)),y-1,6,1.1)
     elif i==3:
-        q=lambda g:dict(l_lo=47*(1-ease((g-238)/14)),r_up=44*(1-ease((g-238)/14)))
-        anim(f,lambda g:pose(N,90*(1-ease((g-246)/30)),90*(1-ease((g-272)/10)),q(g)))
-        c=set_camera(cam,(0,-10,33),lerp(520,505,ease(t)),0,26,70,shift=(0,-.050),fstop=32); d=90*(1-ease((f-246)/30))
-        k=max(1-ease((90-d)/14),1-ease(d/14)); floor_card(D,(fpos(N).y if d>45 else -35)-1,1.15*k); lit(D['top'],c,mm(0,0,70),UP,.7,.42); k=1-ease(d/14); floor_line(D,c,lerp(-80,70,ease((f-266)/22)),-36,6*k,1.1*k); D['fill'].data.energy=1.1*(1-ease((f-240)/14)); aim(D['fill'],mm(60,-230,330),mm(0,-60,20))
+        q=lambda g:dict(l_lo=47*(1-ease((g-229)/16)),r_up=44*(1-ease((g-229)/16)))
+        anim(f,lambda g:pose(N,90*(1-ease((g-240)/34)),90*(1-ease((g-270)/10)),q(g)))
+        c=set_camera(cam,(0,-10,33),lerp(520,505,ease(t)),0,26,70,shift=(0,-.050),fstop=32); d=90*(1-ease((f-240)/34))
+        k=max(1-ease((90-d)/14),1-ease(d/14)); floor_card(D,lerp(-36,fpos(N).y-1,d/90),lerp(FL,1.15,k)); lit(D['top'],c,mm(0,0,70),UP,.7,.42); k=1-ease(d/14); floor_line(D,c,lerp(-80,70,ease((f-264)/24)),-36,lerp(FL,6,k),lerp(FL,1.1,k)); D['fill'].data.energy=1.1*(1-ease((f-229)/17)); aim(D['fill'],mm(60,-230,330),mm(0,-60,20))
     elif i==4:
         pose_root=N['root'].location.copy(); pose(N,0,0); N['root'].location=pose_root
         c=set_camera(cam,(0,-10,34),lerp(1040,1022,ease(t)),0,35,70,shift=(0,-.028),fstop=36)

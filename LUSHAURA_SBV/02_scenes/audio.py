@@ -10,7 +10,7 @@ EV=dict(meishi=dict(common=[('glass',fr(66),2.4,.5),('open',fr(134),2.0,1),('sli
         A=[('glass',.10,2.1,1.)],B=[('glass',.15,2.0,1.)]),
  card=dict(common=[('glass',fr(64),3.0,.9),('slide',fr(158),1.0,.9),('open',fr(179),.6,.7),('glass',fr(232),2.0,.5),('glass',fr(292),2.2,.6)],
         A=[('open',fr(8),.6,1.),('slide',fr(9),.55,1.2)],B=[('glass',.05,1.8,1.),('open',fr(34),.5,.9),('slide',fr(35),.55,1.1)]),
- jbox=dict(common=[('glass',fr(104),2.2,.8),('slide',fr(162),1.4,.9),('slide',fr(184),1.4,.8),('slide',fr(238),.8,.5),('open',fr(274),.6,.9),('glass',fr(292),2.2,.7)],
+ jbox=dict(common=[('glass',fr(104),2.2,.8),('slide',fr(162),1.4,.9),('slide',fr(184),1.4,.8),('slide',fr(229),.9,.5),('open',fr(273),.6,.9),('glass',fr(292),2.2,.7)],
         A=[('glass',.05,1.8,.9),('open',fr(18),1.2,.9)],B=[('glass',.05,1.4,.9),('slide',fr(25),1.0,.9)]),
  pen=dict(common=[('glass',fr(64),2.8,.8),('glass',fr(148),2.4,.7),('open',fr(218),1.8,.8),('glass',fr(294),2.2,.6)],
         A=[('glass',.08,2.1,1.)],B=[('glass',.3,1.9,1.)]))
