@@ -10,7 +10,7 @@ enc=['-c:v','libx264','-profile:v','main','-pix_fmt','yuv420p','-preset','slow',
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r','24','-i','-',*enc,'-an',sil],stdin=subprocess.PIPE)
 rng=np.random.default_rng(1)
 for f in range(360):
-    im=cv2.imread(str(pathlib.Path(srcB if hook=='B' and f<60 else src)/f'{f:04d}.png'),-1); assert im is not None,f
+    im=cv2.imread(str(pathlib.Path(srcB if hook=='B' and f<captions.HOOK[prod] else src)/f'{f:04d}.png'),-1); assert im is not None,f
     im=im[:,:,::-1].astype(np.float32)/(65535 if im.dtype==np.uint16 else 255); assert im.shape[:2]==(h,w),im.shape
     im=captions.overlay(im,prod,f,hook); im=im*255+rng.random((h,w,1),dtype=np.float32)   # 어두운 그라데이션 줄무늬를 막는 디더
     p.stdin.write(np.clip(im,0,255).astype(np.uint8).tobytes())

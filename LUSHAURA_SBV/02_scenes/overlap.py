@@ -7,7 +7,7 @@ for a,b,hk,items in C.COPY[prod]:
     w=[]
     for f in range(a,b):
         if only and f not in only: continue
-        g=cv2.imread(str(pathlib.Path(B if hook=='B' and f<60 else A)/f'{f:04d}.png'),0); g=cv2.GaussianBlur(cv2.resize(g,(960,540),interpolation=cv2.INTER_AREA),(0,0),1.2)
+        g=cv2.imread(str(pathlib.Path(B if hook=='B' and f<C.HOOK[prod] else A)/f'{f:04d}.png'),0); g=cv2.GaussianBlur(cv2.resize(g,(960,540),interpolation=cv2.INTER_AREA),(0,0),1.2)
         n=int((cv2.Canny(g,18,40)[m>0]>0).sum()); w.append((n,f))
     if w: n,f=max(w); bad+=n>0; print('FAIL' if n else 'PASS',items[0][0],f'윤곽선 {n}px (프레임 {f}), 겹친 프레임 {sum(x>0 for x,_ in w)}/{len(w)}')
 sys.exit(bool(bad))

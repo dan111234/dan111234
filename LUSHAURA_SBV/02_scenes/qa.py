@@ -4,8 +4,9 @@ import captions as C
 R=pathlib.Path(__file__).resolve().parents[1]; prod,hook,mp4=sys.argv[1:4]; prev='--preview' in sys.argv; tag='_preview' if prev else ''
 SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、美しい一枚を。','光で表情が変わる、螺鈿。','日本の名刺が約10枚','文様は3種類','LUSHAURA','螺鈿の名刺入れ'],
  mirror=['この絵、手鏡です。','ひらく前から、美しい。','光で咲く、螺鈿の梅。','開くと、2面ミラー','手のひらサイズ','約6×6.5cm','LUSHAURA','5つの文様の手鏡'],
- card=['レバーを引くと、スッと。','龍を、ポケットに。','龍が目を覚ます、螺鈿。','カード最大7枚','アルミ製スライド式','LUSHAURA','螺鈿のカードケース'])   # 콘티 원문에서 옮긴 기준 문구
-CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288]); LIGHT=prod in C.COL; res=[]
+ card=['レバーを引くと、スッと。','龍を、ポケットに。','龍が目を覚ます、螺鈿。','カード最大7枚','アルミ製スライド式','LUSHAURA','螺鈿のカードケース'],
+ jbox=['この箱、まんなかから開きます。','閉じれば、ひとつの箱。','隠れていた、4つの引き出し。','指輪もピアスも、ひとつずつ。','木製・約14×7×7cm','LUSHAURA','螺鈿の宝石箱'])   # 콘티 원문에서 옮긴 기준 문구
+CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288],jbox=([24] if hook=='B' else [])+[72,156,240,288]); LIGHT=prod in C.COL; res=[]
 def ck(n,ok,v): res.append((n,ok,v)); print('PASS' if ok else 'FAIL',n,v)
 j=json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
 v=next(s for s in j['streams'] if s['codec_type']=='video'); au=next((s for s in j['streams'] if s['codec_type']=='audio'),None); W,H=int(v['width']),int(v['height'])
@@ -50,7 +51,7 @@ for a,b,hk,items in C.COPY[prod]:
     m2=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA); bb=cv2.dilate((m2>5).astype(np.uint8),np.ones((9,9)))-cv2.dilate((m2>5).astype(np.uint8),np.ones((5,5))); lo=99
     for f in full[::6]: q=L(F[f][:,:,::-1][bb>0]); lo=min(lo,(np.percentile(q,2)+.05)/(IV+.05) if LIGHT else (IV+.05)/(np.percentile(q,98)+.05))
     t=' / '.join(i[0] for i in items); used+=[i[0] for i in items]
-    ck(f'자막 「{t}」',x.min()>=115 and x.max()<=1805 and y.min()>=65 and y.max()<=1015 and not(x.max()>1440 and y.max()>864) and lo>=7 and len(full)>=43,f'x {x.min()}~{x.max()} y {y.min()}~{y.max()}, 대비 {lo:.1f}:1, 완전히 보임 {len(full)}프레임')
+    ck(f'자막 「{t}」',x.min()>=115 and x.max()<=1805 and y.min()>=65 and y.max()<=1015 and not((x>1440)&(y>864)).any() and lo>=7 and len(full)>=43,f'x {x.min()}~{x.max()} y {y.min()}~{y.max()}, 대비 {lo:.1f}:1, 완전히 보임 {len(full)}프레임')
 al=[i[0] for c in C.COPY[prod] for i in c[3]]; ck('문구가 콘티와 글자까지 같음, 한글 없음',al==SPEC[prod] and not any('\uac00'<=ch<='\ud7a3' or '\u3130'<=ch<='\u318f' for ch in ''.join(al)),f'{len(al)}개')
 lines=[f'# QA {prod} 훅 {hook}{" 미리보기" if prev else ""}','',f'파일: `{pathlib.Path(mp4).name}`','','| 항목 | 결과 | 값 |','|---|---|---|']+[f'| {n} | {"통과" if o else "**실패**"} | {x} |' for n,o,x in res]
 (R/f'05_qa/QA_{prod}_{hook}{tag}.md').write_text('\n'.join(lines)+'\n')

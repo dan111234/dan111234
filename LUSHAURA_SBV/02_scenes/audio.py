@@ -9,7 +9,9 @@ EV=dict(meishi=dict(common=[('glass',fr(66),2.4,.5),('open',fr(134),2.0,1),('sli
  mirror=dict(common=[('glass',fr(70),2.4,.6),('open',fr(140),1.8,1),('glass',fr(220),2.0,.5),('glass',fr(290),2.4,.6)],
         A=[('glass',.10,2.1,1.)],B=[('glass',.15,2.0,1.)]),
  card=dict(common=[('glass',fr(64),3.0,.9),('slide',fr(154),1.3,.9),('open',fr(178),.7,.7),('glass',fr(232),2.0,.5),('glass',fr(292),2.2,.6)],
-        A=[('open',fr(8),.6,1.),('slide',fr(10),1.2,1.1)],B=[('glass',.05,1.8,1.),('open',fr(32),.5,.9),('slide',fr(36),.9,1.)]))
+        A=[('open',fr(8),.6,1.),('slide',fr(10),1.2,1.1)],B=[('glass',.05,1.8,1.),('open',fr(32),.5,.9),('slide',fr(36),.9,1.)]),
+ jbox=dict(common=[('glass',fr(104),2.2,.8),('slide',fr(162),1.4,.9),('slide',fr(184),1.4,.8),('slide',fr(238),.8,.5),('open',fr(274),.6,.9),('glass',fr(292),2.2,.7)],
+        A=[('glass',.05,1.8,.9),('open',fr(18),1.2,.9)],B=[('glass',.05,1.4,.9),('slide',fr(25),1.0,.9)]))
 rng=np.random.default_rng(7)
 def bp(x,lo,hi): return sosfilt(butter(2,[lo,hi],'bandpass',fs=SR,output='sos'),x)
 def env(x,a,r): e=np.ones(n); k=int(a*SR); e[:k]=.5-.5*np.cos(np.pi*np.arange(k)/k); k=int(r*SR); e[-k:]*=.5+.5*np.cos(np.pi*np.arange(k)/k); return x*e
