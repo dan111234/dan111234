@@ -112,6 +112,23 @@ def win_card(name,n=512):
     im=bpy.data.images.new(name,n,n,float_buffer=True); im.colorspace_settings.name='Non-Color'; im.pixels.foreach_set(np.dstack([lum,np.ones((n,n),np.float32)]).astype(np.float32).ravel())
     o=emit_card(name,(.66,.66),1); nt=o.data.materials[0].node_tree; e=next(q for q in nt.nodes if q.type=='EMISSION'); t=nt.nodes.new('ShaderNodeTexImage'); t.image=im; nt.links.new(t.outputs[0],e.inputs[0]); nt.links.remove(e.inputs[1].links[0]); e.inputs[1].default_value=1.
     o.visible_diffuse=False; o.hide_render=True; return o
+def pane(d,c):
+    x=Vector((0,0,1)).cross(c).normalized(); y=c.cross(x); u,v=d.dot(x),d.dot(y)
+    if d.dot(c)<.8: return 0.
+    q=.5+.5*math.sin(38*(u*.86+v*.5)+.5); q=q*q*(3-2*q); return (.62*q-.20)*math.exp(-((u*u+v*v)/.075)**2)
+def dome(dirs):
+    """열리는 컷 전용: 반사에만 보이는 고정된 밝은 돔. 뚜껑이 돌아도 거울 속 빛이 튀지 않는다. 다 열렸을 때 두 거울이 비추는 방향(dirs)에만 부드러운 창빛 무늬를 둔다"""
+    m=bpy.data.materials.new('dome'); m.use_nodes=True; nt=m.node_tree; N,L=nt.nodes,nt.links; N.clear(); o=N.new('ShaderNodeOutputMaterial'); e=N.new('ShaderNodeEmission'); L.new(e.outputs[0],o.inputs[0]); a=N.new('ShaderNodeAttribute'); a.attribute_name='lum'; L.new(a.outputs['Color'],e.inputs[0])
+    V=[];F=[];C=[];nu,nv=480,120
+    for j in range(nv+1):
+        for i in range(nu):
+            q=2*math.pi*i/nu; h=math.pi/2*j/nv; d=Vector((math.cos(q)*math.cos(h),math.sin(q)*math.cos(h),math.sin(h))); V.append(tuple(d*2.2+Vector((0,0,-.02)))); l=.60+.07*math.sin(3.1*d.x+1.7*d.y+.6)+sum(pane(d,q0) for q0 in dirs); C.append((l,l*.955,l*.90,1))
+    for j in range(nv):
+        for i in range(nu): F.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
+    o=mesh('dome',V,F,m); c=o.data.color_attributes.new('lum','FLOAT_COLOR','POINT')
+    for k,x in enumerate(C): c.data[k].color=x
+    for k in ('visible_camera','visible_diffuse','visible_shadow'): setattr(o,k,False)
+    return o
 def show(e,on): e.hide_render=not on
 def window(e,cam,p,n,dist,roll=0): aim(e,p+refl(cam,p,n)*dist,p,math.radians(roll)); show(e,True)
 def refl(cam,p,n):
@@ -126,18 +143,21 @@ def drift(D,f):
 EXPO=.0
 LV={0:(.045,.035),'B':(.045,.035),1:(.030,.045),2:(0,.055),3:(-.040,.004),4:(-.030,.110)}   # 컷마다 잎 그림자를 자막 밖, 화면 안으로 옮긴 양 (m)
 SHOTS=[(0,60),(60,132),(132,216),(216,276),(276,360)]; _c={}
-FAN=[('mokdan',-52),('kkotnabi',-26),('maehwa',0),('nabi',26),('chochungdo',52)]
+FAN=[('mokdan',-98,-30,12),('kkotnabi',-70,30,8),('maehwa',0,33,0),('nabi',70,30,-8),('chochungdo',98,-30,-12)]   # x, y, 기울기. 아래 두 개 사이에 글자가 들어간다
 def setup(shot):
     if _c.get('shot')==shot: return
     _c.clear(); _c['shot']=shot; D=scene_common(); _c['D']=D
     if shot==4:
         _c['m']=None
-        for n,a in FAN:
-            r=build_mirror(n)[0]; q=math.radians(a); r.location=(152*math.sin(q)*MM,(152*math.cos(q)-118)*MM,0); r.rotation_euler=(0,0,-q*.45)
+        for n,x,y,a in FAN:
+            r=build_mirror(n)[0]; r.location=mm(x,y,0); r.rotation_euler=(0,0,math.radians(a))
     else: _c['m']=build_mirror('maehwa')
     if shot==3:
         c=plain_material('card',(.86,.83,.78),rough=.6,spec=.35,grain=.12,grain_scale=1800); P=lambda i:rrect(85.6,54,3.2,inset=i,step=4)
         o=loft('card',[[(x,y,z) for x,y in P(i)] for i,z in ((.12,0),(0,.1),(0,.66),(.12,.76))],c); o.location=mm(47,-6,0); o.rotation_euler=(0,0,math.radians(-7)); _c['m'][0].location=mm(-42,0,0)
+    if shot==2:
+        m=_c['m']; pose(m[1],m[2],open_c(1),0); bpy.context.view_layer.update(); c=mm(0,10,14)+Vector((math.sin(math.radians(-38))*math.cos(math.radians(36)),-math.cos(math.radians(-38))*math.cos(math.radians(36)),math.sin(math.radians(36))))*.5; n=(m[1].matrix_world.to_3x3()@Vector((0,0,-1))).normalized()
+        D['dome']=dome([(p+refl(c,p,q)*2.2).normalized() for p,q in ((mm(0,0,4.4),UP),(m[1].matrix_world@mm(0,-AX[0],0),n))]); D['f1'].hide_render=D['f2'].hide_render=D['w1'].hide_render=True
     _c['cam']=make_camera()
 def open_c(t): return 4*ease((t-.10)/.07)+146*ease((t-.17)/.50)-2.5*math.sin(math.pi*min(max((t-.62)/.16,0),1))
 def apply(f,hook='A'):
@@ -159,21 +179,15 @@ def apply(f,hook='A'):
             for o in m[1:]: o.keyframe_insert('rotation_euler',frame=g)
         s.frame_set(f); bpy.context.view_layer.update()
         c=set_camera(cam,(0,10,14),lerp(512,494,ease(t)),-38,36,85,shift=(0,-.030),fstop=30,focus=(0,0,8))
-        n1=mm(0,0,4.4); n=(m[1].matrix_world.to_3x3()@Vector((0,0,-1))).normalized(); p=m[1].matrix_world@mm(0,-AX[0],0)
-        if t<.30: lit(D['top'],c,top,UP,.55,.9)
-        else: set_str(D['top'],0)
-        show(D['win1'],False); show(D['win2'],False)
-        if t>=.18: window(D['win1'],c,n1+mm(6,4,0),UP,.62,10)
-        r=refl(c,p,n)
-        if t>.3 and r.z>.05 and n.dot(c-p)>0: window(D['win2'],c,p+mm(4,0,0),n,.62,-8)
+        lit(D['top'],c,top,UP,.55,.55*(1-ease((t-.12)/.16)))
     elif i==3:    # 카드 옆, 위에서
         c=set_camera(cam,(3,-2,3),lerp(436,426,ease(t)),0,76,70,shift=(0,-.066),fstop=40)
         lit(D['top'],c,mm(-42,0,8.9),UP,.55,1.4); p=mm(lerp(-78,-6,ease(.05+.85*t)),0,8.9); lit(D['strip'],c,p,UP,.33,4,14); lit(D['glow'],c,p,UP,.35,.7,14)
     elif i==4:    # 5종 부채꼴, 빛이 차례로
-        c=set_camera(cam,(0,-14,5),lerp(838,828,ease(t)),0,66,85,shift=(0,-.052),fstop=40)
+        c=set_camera(cam,(0,0,5),lerp(684,674,ease(t)),0,66,85,shift=(0,-.048),fstop=40)
         D['top'].scale=(1.6,1.3,1); lit(D['top'],c,mm(0,8,8.9),UP,.6,1.4); D['top'].scale=(1.7,1.3,1); p=mm(lerp(-170,170,ease(.03+.80*t)),8,8.9); lit(D['strip'],c,p,UP,.33,5,8); lit(D['glow'],c,p,UP,.35,.8,8)
     elif i=='B':  # 가운데부터 바깥으로 켜진다
-        c=set_camera(cam,(0,-1,6),lerp(404,396,ease(t)),0,72,100,shift=(0,-.052),fstop=40)
+        c=set_camera(cam,(0,-1,6),lerp(426,418,ease(t)),0,72,100,shift=(0,-.062),fstop=40)
         lit(D['top'],c,top,UP,.55,.22); k=ease((f-3)/42); lit(D['disc'],c,top,UP,.40,lerp(.35,1.05,ease(f/22))); q=lerp(.10,2.4,k); D['disc'].scale=(q,q,1); D['top'].scale=(1.2,1.2,1)
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--frames',default='36'); ap.add_argument('--res',default='960x540'); ap.add_argument('--samples',type=int,default=48)

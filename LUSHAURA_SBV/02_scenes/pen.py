@@ -55,6 +55,9 @@ def base_light(D,k=1.,yaw=0):
     M=Matrix.Rotation(math.radians(yaw),4,'Z')
     for n,p,v in (('back',(0,.42,.34),2.4),('over',(0,.02,.62),.95),('front',(0,-.46,.20),.55)): aim(D[n],M@Vector(p),(0,0,.005)); D[n].matrix_world=Matrix.Translation(M@Vector(p))@((Vector((0,0,.005))-M@Vector(p)).to_track_quat('-Z','Y').to_matrix().to_4x4()); fix(D[n],yaw); set_str(D[n],v*k)
     D['lamp'].data.energy=9.*k
+def pool(D,at,deg,e,soft=.035):
+    """스탠드 불빛이 책상에 만드는 둥근 자리"""
+    l=D['lamp']; aim(l,Vector((-.30,.42,.72))+mm(*at),mm(*at)); l.data.spot_size=math.radians(deg); l.data.energy=e; l.data.shadow_soft_size=soft
 def fix(o,yaw):
     """판의 긴 쪽을 펜 축과 나란히"""
     z=(o.matrix_world.to_3x3()@Vector((0,0,1))).normalized(); x=Vector((math.cos(math.radians(yaw)),math.sin(math.radians(yaw)),0)); x=(x-z*x.dot(z)).normalized(); y=z.cross(x); p=o.matrix_world.translation.copy(); o.matrix_world=Matrix.Translation(p)@Matrix((x,y,z)).transposed().to_4x4()
@@ -101,28 +104,28 @@ def apply(f,hook='A'):
     if i==0:      # 용이 화면을 채운다. 빛은 꼬리에서 머리로, 카메라도 머리 쪽으로
         r,sp=_c['p']; yaw=-27; rest(r,0,0,yaw); sp.rotation_euler=(math.radians(24),0,0); bpy.context.view_layer.update(); e=ease(t); p=r.matrix_world@mm(X(lerp(86,80,e)),0,0)/1; q=p/MM
         c=set_camera(cam,(q.x,q.y,6),lerp(196,206,e),0,64,100,shift=(0,-.060),fstop=36)
-        base_light(D,.72,yaw); D['lamp'].data.energy=9; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(142,64,ease(.06+.90*t))),ax,7.5)
+        base_light(D,.72,yaw); o=r.matrix_world@mm(X(83),0,0)/MM; pool(D,(o.x+4,o.y-4,0),4.2,46,.012); ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(142,64,ease(.06+.90*t))),ax,7.5)
     elif i==1:    # 펜 전체, 축을 따라 30도
         r,sp=_c['p']; yaw=-15; rest(r,0,0,yaw); e=ease(.03+.94*t); sp.rotation_euler=(math.radians(lerp(47,17,e)),0,0); bpy.context.view_layer.update()
         c=set_camera(cam,(2,-2,5),lerp(372,396,ease(t)),0,58,85,shift=(0,-.070),fstop=40)
-        base_light(D,1.,yaw); ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(10,128,ease(.04+.92*t))),ax,4.5)
+        base_light(D,1.,yaw); pool(D,(4,0,0),19,17); ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(10,128,ease(.04+.92*t))),ax,4.5)
     elif i==2:    # 클립 -> 링 -> 촉
         r,sp=_c['p']; yaw=-9; rest(r,0,0,yaw); sp.rotation_euler=(math.radians(36),0,0); bpy.context.view_layer.update(); e=ease(t)
         c=set_camera(cam,(lerp(-20,17,e),lerp(2,-4,e),5),342,lerp(-6,5,e),50,100,shift=(0,-.046),fstop=30)
-        base_light(D,1.,yaw); D['front'].visible_diffuse=True; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(8,132,ease(.05+.90*t))),ax,5.)
+        base_light(D,1.,yaw); pool(D,(12,8,0),19,17); D['front'].visible_diffuse=True; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(8,132,ease(.05+.90*t))),ax,5.)
     elif i==3:    # 케이스 뚜껑이 들린다
         rt,hg=_c['case']; g=lambda x:math.radians(102*ease((x-a+4)/50))
         for h in (f-1,f+1,f): hg.rotation_euler=(0,g(h),0); hg.keyframe_insert('rotation_euler',frame=h)
         s.frame_set(f); bpy.context.view_layer.update()
         c=set_camera(cam,(10,-4,18),lerp(592,566,ease(t)),-14,50,85,shift=(0,-.066),fstop=34)
-        k=ease((f-a-6)/36); base_light(D,1.,9); D['lamp'].data.energy=22; set_str(D['front'],1.1); set_str(D['over'],1.5); r=_c['p'][0]; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(30,120,ease((f-a-30)/40))),ax,2.2*k+.01)
+        k=ease((f-a-6)/36); base_light(D,1.,9); pool(D,(10,0,0),26,38); set_str(D['front'],1.1); set_str(D['over'],1.5); r=_c['p'][0]; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(30,120,ease((f-a-30)/40))),ax,2.2*k+.01)
     elif i==4:    # 4종
         c=set_camera(cam,(0,0,5),lerp(604,596,ease(t)),0,64,85,shift=(.200,-.004),fstop=40)
-        base_light(D,1.,-90); D['lamp'].data.energy=12; band(D,c,mm(0,lerp(66,-62,ease(.05+.85*t)),11),Vector((0,1,0)),1.8)
+        base_light(D,1.,-90); pool(D,(4,0,0),18,42); band(D,c,mm(0,lerp(66,-62,ease(.05+.85*t)),11),Vector((0,1,0)),1.8)
     elif i=='B':  # 누운 펜. 스탠드 빛이 1.5초 동안 한 번 밝아진다
-        r,sp=_c['p']; yaw=-4; rest(r,0,0,yaw); sp.rotation_euler=(math.radians(38),0,0); bpy.context.view_layer.update(); k=lerp(.20,1.,ease(f/36))
+        r,sp=_c['p']; yaw=-4; rest(r,0,0,yaw); sp.rotation_euler=(math.radians(38),0,0); bpy.context.view_layer.update(); k=lerp(.5,1.,ease(f/36))
         c=set_camera(cam,(3,-1,5),lerp(352,340,ease(t)),-5,50,85,shift=(0,-.060),fstop=36)
-        base_light(D,k,yaw); D['lamp'].data.energy=9*lerp(.38,1.,ease(f/36)); ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(118,70,ease(f/50))),ax,2.0*k)
+        base_light(D,k,yaw); pool(D,(4,0,0),13.5,34*lerp(.55,1.,ease(f/36))); ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(118,70,ease(f/50))),ax,2.0*k)
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--frames',default='36'); ap.add_argument('--res',default='960x540'); ap.add_argument('--samples',type=int,default=48)
     ap.add_argument('--out',default=str(R/'03_frames/pen')); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--hook',default='A'); ap.add_argument('--every',default='0/1'); ap.add_argument('--expo',type=float,default=EXPO); ap.add_argument('--border'); ap.add_argument('--force',action='store_true')
