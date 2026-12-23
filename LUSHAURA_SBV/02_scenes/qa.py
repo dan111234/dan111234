@@ -1,5 +1,5 @@
 """자동 검사. python3 qa.py meishi A 파일.mp4 [--preview]  -> 05_qa/QA_<제품>_<훅>.md, 콘택트 시트"""
-import sys,subprocess,json,re,cv2,numpy as np,pathlib
+import sys,os,shutil,subprocess,json,re,cv2,numpy as np,pathlib
 import captions as C
 R=pathlib.Path(__file__).resolve().parents[1]; prod,hook,mp4=sys.argv[1:4]; prev='--preview' in sys.argv; tag='_preview' if prev else ''
 SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、美しい一枚を。','光で表情が変わる、螺鈿。','日本の名刺が約10枚','文様は3種類','LUSHAURA','螺鈿の名刺入れ'],
@@ -9,7 +9,17 @@ SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、�
  pen=['指先に、龍を。','一本に、龍が宿る。','漆黒に浮かぶ、螺鈿の輝き。','全長 約13cm','ギフトケース付き','LUSHAURA','螺鈿のボールペン'])   # 콘티 원문에서 옮긴 기준 문구
 CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288],jbox=([24] if hook=='B' else [])+[72,156,228,288],pen=[60,144,216,288]); LIGHT=prod in C.COL; res=[]
 def ck(n,ok,v): res.append((n,ok,v)); print('PASS' if ok else 'FAIL',n,v)
-j=json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
+def probe():
+    if shutil.which('ffprobe') and not os.environ.get('NOFFPROBE'): return json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
+    import av   # ffprobe 가 없는 PC 용. 같은 항목을 PyAV 로 읽는다
+    c=av.open(mp4); O=[]; fr=lambda x:f'{x.numerator}/{x.denominator}'
+    for s in c.streams:
+        k=s.codec_context
+        if s.type=='video': O.append(dict(codec_type='video',width=k.width,height=k.height,r_frame_rate=fr(s.base_rate),avg_frame_rate=fr(s.average_rate),profile=k.profile,pix_fmt=k.pix_fmt,color_space='bt709' if int(k.colorspace)==1 else str(k.colorspace),bit_rate=s.bit_rate or k.bit_rate))
+        else: O.append(dict(codec_type='audio',codec_name=k.name,channels=k.layout.nb_channels,sample_rate=str(k.sample_rate),bit_rate=s.bit_rate or k.bit_rate))
+    V=next(o for o in O if o['codec_type']=='video'); q=[f.interlaced_frame for f in c.decode(video=0)]; V['nb_read_frames']=len(q); V['field_order']='interlaced' if any(q) else 'progressive'
+    return dict(streams=O,format=dict(duration=c.duration/1e6,size=pathlib.Path(mp4).stat().st_size))
+j=probe()
 v=next(s for s in j['streams'] if s['codec_type']=='video'); au=next((s for s in j['streams'] if s['codec_type']=='audio'),None); W,H=int(v['width']),int(v['height'])
 want=(960,540) if prev else (1920,1080)
 ck('해상도',(W,H)==want,f'{W}x{H}'); ck('24fps 고정',v['r_frame_rate']==v['avg_frame_rate']=='24/1',v['avg_frame_rate']); ck('360프레임',int(v['nb_read_frames'])==360,v['nb_read_frames'])

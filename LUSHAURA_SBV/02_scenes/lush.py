@@ -155,7 +155,7 @@ def setup_render(res=(1920,1080),samples=128,exposure=0.,look='AgX - Medium High
             p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type=t; p.get_devices()
             if any(d.type==t for d in p.devices):
                 for d in p.devices: d.use=d.type==t
-                c.device='GPU'; print('GPU',t); break
+                c.device='GPU'; c.denoising_use_gpu=True; print('GPU',t,flush=True); break
         except Exception: pass
 def set_world(col,strength):
     w=bpy.data.worlds.new('W'); bpy.context.scene.world=w; w.use_nodes=True

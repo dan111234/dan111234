@@ -1,6 +1,6 @@
 """자막 합성 (3D 아님). 문구는 COPY 한 곳에만 둔다."""
-from PIL import Image, ImageDraw, ImageFont
-import numpy as np, cv2, pathlib
+from PIL import Image, ImageDraw, ImageFont, features as pf
+import numpy as np, cv2, pathlib, hashlib, os
 F=pathlib.Path(__file__).parent/'fonts'
 IVORY=(0xF7,0xF3,0xEC); INK=(0x1A,0x1A,0x1A)
 def font(kind,size):
@@ -46,7 +46,10 @@ COPY=dict(meishi=[
 COL=dict(mirror=INK,jbox=INK)   # 밝은 공간은 먹색, 나머지는 아이보리
 FADE=10
 HOOK={p:v[0][1] for p,v in COPY.items()}   # 훅 컷이 끝나는 프레임
+RAQM=pf.check('raqm') and not os.environ.get('NORAQM')   # Windows 에는 일본어 글자 간격(palt) 기능이 없어 미리 그려 둔 자막 그림을 쓴다
+def mask_file(items): return pathlib.Path(__file__).parent/'capmask'/(hashlib.md5(repr(items).encode()).hexdigest()+'.png')
 def draw(items,size=(1920,1080)):
+    if not RAQM: return Image.open(mask_file(items)).convert('L')
     im=Image.new('L',size,0); d=ImageDraw.Draw(im); boxes=[]
     for t,k,s,x,y,al,tr in items:
         f=font(k,s); feat=['palt'] if k=='serif' and t!='LUSHAURA' else None
@@ -73,6 +76,11 @@ def overlay(rgb,product,frame,hook='A'):
     return rgb
 if __name__=='__main__':
     import sys
+    if sys.argv[1]=='masks':
+        mask_file([]).parent.mkdir(exist_ok=True)
+        for v in COPY.values():
+            for *_,it in v: draw(it).save(mask_file(it))
+        sys.exit()
     prod,hook,src,dst,fr=sys.argv[1:6]
     im=cv2.imread(src,-1)[:,:,::-1].astype(np.float32); im/=65535 if im.max()>255 else 255
     out=overlay(im,prod,int(fr),hook); cv2.imwrite(dst,(np.clip(out,0,1)[:,:,::-1]*255+.5).astype(np.uint8))
