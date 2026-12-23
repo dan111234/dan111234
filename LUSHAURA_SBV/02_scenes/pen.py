@@ -117,7 +117,7 @@ def apply(f,hook='A'):
         rt,hg=_c['case']; g=lambda x:math.radians(102*ease((x-a+4)/50))
         for h in (f-1,f+1,f): hg.rotation_euler=(0,g(h),0); hg.keyframe_insert('rotation_euler',frame=h)
         s.frame_set(f); bpy.context.view_layer.update()
-        c=set_camera(cam,(10,-4,18),lerp(592,566,ease(t)),-14,50,85,shift=(0,-.066),fstop=34)
+        c=set_camera(cam,(10,-4,18),lerp(664,636,ease(t)),-14,50,85,shift=(0,-.088),fstop=34)
         k=ease((f-a-6)/36); base_light(D,1.,9); pool(D,(10,0,0),26,38); set_str(D['front'],1.1); set_str(D['over'],1.5); r=_c['p'][0]; ax=r.matrix_world.to_3x3()@Vector((1,0,0)); band(D,c,pt(r,lerp(30,120,ease((f-a-30)/40))),ax,2.2*k+.01)
     elif i==4:    # 4종
         c=set_camera(cam,(0,0,5),lerp(604,596,ease(t)),0,64,85,shift=(.200,-.004),fstop=40)
