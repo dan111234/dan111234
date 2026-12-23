@@ -2,8 +2,9 @@
 import sys,subprocess,json,re,cv2,numpy as np,pathlib
 import captions as C
 R=pathlib.Path(__file__).resolve().parents[1]; prod,hook,mp4=sys.argv[1:4]; prev='--preview' in sys.argv; tag='_preview' if prev else ''
-SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、美しい一枚を。','光で表情が変わる、螺鈿。','日本の名刺が約10枚','文様は3種類','LUSHAURA','螺鈿の名刺入れ'])   # 콘티 원문에서 옮긴 기준 문구
-CUTS=dict(meishi=[60,132,228,288]); res=[]
+SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、美しい一枚を。','光で表情が変わる、螺鈿。','日本の名刺が約10枚','文様は3種類','LUSHAURA','螺鈿の名刺入れ'],
+ mirror=['この絵、手鏡です。','ひらく前から、美しい。','光で咲く、螺鈿の梅。','開くと、2面ミラー','手のひらサイズ','約6×6.5cm','LUSHAURA','5つの文様の手鏡'])   # 콘티 원문에서 옮긴 기준 문구
+CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276]); LIGHT=prod in C.COL; res=[]
 def ck(n,ok,v): res.append((n,ok,v)); print('PASS' if ok else 'FAIL',n,v)
 j=json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
 v=next(s for s in j['streams'] if s['codec_type']=='video'); au=next((s for s in j['streams'] if s['codec_type']=='audio'),None); W,H=int(v['width']),int(v['height'])
@@ -23,8 +24,8 @@ while True:
     F.append(f)
 Y=np.array([cv2.cvtColor(f,cv2.COLOR_BGR2GRAY).mean() for f in F])
 for n,f in (('첫',F[0]),('마지막',F[-1])):
-    g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY); e=np.median(np.concatenate([g[:H//15].ravel(),g[-H//15:].ravel(),g[:,-W//40:].ravel()])); a=(g>e+6).mean()
-    ck(f'{n} 프레임 휘도 24 이상, 배경보다 밝은 면적 25% 이상',g.mean()>=24 and a>=.25,f'{g.mean():.0f}, {a:.0%}')
+    g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY).astype(np.float32); e=np.median(np.concatenate([g[:H//15].ravel(),g[-H//15:].ravel(),g[:,-W//40:].ravel()])); a=((np.abs(g-e) if LIGHT else g-e)>6).mean()   # 밝은 공간은 배경이 이미 밝으므로 '배경과 다른 면적'으로 비어 있지 않은지 본다
+    ck(f'{n} 프레임 휘도 24 이상, 배경'+('과 다른' if LIGHT else '보다 밝은')+' 면적 25% 이상',g.mean()>=24 and a>=.25,f'{g.mean():.0f}, {a:.0%}')
 d=np.abs(np.diff(Y)); cut=[c-1 for c in CUTS[prod]]; nc=np.delete(d,cut)
 ck('연속 프레임 휘도 변화 12 이하',nc.max()<=12,f'{nc.max():.2f} ({np.argmax(np.where(np.isin(np.arange(len(d)),cut),0,d))}프레임)'); ck('컷 지점 40 이하',d[cut].max()<=40,', '.join(f'{x:.1f}' for x in d[cut]))
 ck('끝에서 처음 이음매 40 이하',abs(Y[0]-Y[-1])<=40,f'{abs(Y[0]-Y[-1]):.1f}')
@@ -41,12 +42,12 @@ for a,b in zip([0]+CUTS[prod],CUTS[prod]+[360]):
 ck('1초 안의 명암 반복 없음',flick<2,f'방향 전환 최대 {flick}회')
 bars=[k for k in range(0,360,12) for s in (F[k][:4],F[k][-4:],F[k][:,:4],F[k][:,-4:]) if s.std()<.4 and s.mean()<8]; ck('단색 검은 띠 없음',not bars,f'{len(bars)}건')
 def L(x): x=np.asarray(x,float)/255; x=np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4); return x@np.array([.2126,.7152,.0722])
-IV=L(C.IVORY); used=[]
+IV=L(C.COL.get(prod,C.IVORY)); used=[]
 for a,b,hk,items in C.COPY[prod]:
     if hk and hk!=hook: continue
     m=np.asarray(C.draw(items)); y,x=np.where(m>40); full=[f for f in range(a,b) if (f-a)>=C.FADE and (b==360 or b-1-f>=6)]
     m2=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA); bb=cv2.dilate((m2>5).astype(np.uint8),np.ones((9,9)))-cv2.dilate((m2>5).astype(np.uint8),np.ones((5,5))); lo=99
-    for f in full[::6]: lo=min(lo,(IV+.05)/(np.percentile(L(F[f][:,:,::-1][bb>0]),98)+.05))
+    for f in full[::6]: q=L(F[f][:,:,::-1][bb>0]); lo=min(lo,(np.percentile(q,2)+.05)/(IV+.05) if LIGHT else (IV+.05)/(np.percentile(q,98)+.05))
     t=' / '.join(i[0] for i in items); used+=[i[0] for i in items]
     ck(f'자막 「{t}」',x.min()>=115 and x.max()<=1805 and y.min()>=65 and y.max()<=1015 and not(x.max()>1440 and y.max()>864) and lo>=7 and len(full)>=43,f'x {x.min()}~{x.max()} y {y.min()}~{y.max()}, 대비 {lo:.1f}:1, 완전히 보임 {len(full)}프레임')
 al=[i[0] for c in C.COPY[prod] for i in c[3]]; ck('문구가 콘티와 글자까지 같음, 한글 없음',al==SPEC[prod] and not any('\uac00'<=ch<='\ud7a3' or '\u3130'<=ch<='\u318f' for ch in ''.join(al)),f'{len(al)}개')

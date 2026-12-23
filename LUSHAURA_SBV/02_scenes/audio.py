@@ -5,7 +5,9 @@ from scipy.io import wavfile
 SR,DUR=48000,15.0; n=int(SR*DUR); t=np.arange(n)/SR; fr=lambda f:f/24
 # (종류, 시작초, 길이초, 세기)
 EV=dict(meishi=dict(common=[('glass',fr(66),2.4,.5),('open',fr(134),2.0,1),('slide',fr(188),1.1,1),('glass',fr(232),2.2,.8),('glass',fr(296),2.2,.5)],
-        A=[('glass',.10,2.1,1.)],B=[('open',.05,.95,1.),('glass',.9,1.6,.9)]))
+        A=[('glass',.10,2.1,1.)],B=[('open',.05,.95,1.),('glass',.9,1.6,.9)]),
+ mirror=dict(common=[('glass',fr(70),2.4,.6),('open',fr(140),1.8,1),('glass',fr(220),2.0,.5),('glass',fr(290),2.4,.6)],
+        A=[('glass',.10,2.1,1.)],B=[('glass',.15,2.0,1.)]))
 rng=np.random.default_rng(7)
 def bp(x,lo,hi): return sosfilt(butter(2,[lo,hi],'bandpass',fs=SR,output='sos'),x)
 def env(x,a,r): e=np.ones(n); k=int(a*SR); e[:k]=.5-.5*np.cos(np.pi*np.arange(k)/k); k=int(r*SR); e[-k:]*=.5+.5*np.cos(np.pi*np.arange(k)/k); return x*e

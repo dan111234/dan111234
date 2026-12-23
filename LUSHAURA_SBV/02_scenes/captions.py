@@ -14,12 +14,21 @@ COPY=dict(meishi=[
  (132,228,'',[('日本の名刺が約10枚','serif',96,905,470,'l',0)]),
  (228,288,'',[('文様は3種類','serif',100,115,993,'l',0)]),
  (288,360,'',[('LUSHAURA','serif',100,1140,515,'l',9),('螺鈿の名刺入れ','sans',76,1140,645,'l',4)]),
+],mirror=[
+ (0,60,'A',[('この絵、手鏡です。','serif',100,115,993,'l',0)]),
+ (0,60,'B',[('ひらく前から、美しい。','serif',100,115,993,'l',0)]),
+ (60,132,'',[('光で咲く、螺鈿の梅。','serif',100,115,993,'l',0)]),
+ (132,216,'',[('開くと、2面ミラー','serif',100,115,993,'l',0)]),
+ (216,276,'',[('手のひらサイズ','serif',100,115,885,'l',0),('約6×6.5cm','sans',76,120,993,'l',0)]),
+ (300,360,'',[('LUSHAURA','serif',100,960,815,'c',9),('5つの文様の手鏡','sans',76,960,945,'c',4)]),
 ])
+COL=dict(mirror=INK)   # 밝은 공간은 먹색, 나머지는 아이보리
 FADE=10
 def draw(items,size=(1920,1080)):
     im=Image.new('L',size,0); d=ImageDraw.Draw(im); boxes=[]
     for t,k,s,x,y,al,tr in items:
         f=font(k,s); feat=['palt'] if k=='serif' and t!='LUSHAURA' else None
+        if al=='c': x-=(sum(f.getlength(c)+tr for c in t)-tr)/2
         if tr:
             X=x
             for ch in t: d.text((X,y),ch,font=f,fill=255,anchor='ls'); X+=f.getlength(ch)+tr
@@ -27,8 +36,9 @@ def draw(items,size=(1920,1080)):
             try: d.text((x,y),t,font=f,fill=255,anchor='ls',features=feat)
             except Exception: d.text((x,y),t,font=f,fill=255,anchor='ls')
     return im
-def overlay(rgb,product,frame,hook='A',col=IVORY):
+def overlay(rgb,product,frame,hook='A'):
     """rgb: 0..1 float HxWx3"""
+    col=COL.get(product,IVORY)
     h,w=rgb.shape[:2]
     for a,b,hk,items in COPY[product]:
         if not a<=frame<b or (hk and hk!=hook): continue
