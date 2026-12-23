@@ -3,8 +3,9 @@ import sys,subprocess,json,re,cv2,numpy as np,pathlib
 import captions as C
 R=pathlib.Path(__file__).resolve().parents[1]; prod,hook,mp4=sys.argv[1:4]; prev='--preview' in sys.argv; tag='_preview' if prev else ''
 SPEC=dict(meishi=['名刺を出す一瞬が、変わる。','仕事道具に、美しい一枚を。','光で表情が変わる、螺鈿。','日本の名刺が約10枚','文様は3種類','LUSHAURA','螺鈿の名刺入れ'],
- mirror=['この絵、手鏡です。','ひらく前から、美しい。','光で咲く、螺鈿の梅。','開くと、2面ミラー','手のひらサイズ','約6×6.5cm','LUSHAURA','5つの文様の手鏡'])   # 콘티 원문에서 옮긴 기준 문구
-CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276]); LIGHT=prod in C.COL; res=[]
+ mirror=['この絵、手鏡です。','ひらく前から、美しい。','光で咲く、螺鈿の梅。','開くと、2面ミラー','手のひらサイズ','約6×6.5cm','LUSHAURA','5つの文様の手鏡'],
+ card=['レバーを引くと、スッと。','龍を、ポケットに。','龍が目を覚ます、螺鈿。','カード最大7枚','アルミ製スライド式','LUSHAURA','螺鈿のカードケース'])   # 콘티 원문에서 옮긴 기준 문구
+CUTS=dict(meishi=[60,132,228,288],mirror=[60,132,216,276],card=[60,144,228,288]); LIGHT=prod in C.COL; res=[]
 def ck(n,ok,v): res.append((n,ok,v)); print('PASS' if ok else 'FAIL',n,v)
 j=json.loads(subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout)
 v=next(s for s in j['streams'] if s['codec_type']=='video'); au=next((s for s in j['streams'] if s['codec_type']=='audio'),None); W,H=int(v['width']),int(v['height'])
