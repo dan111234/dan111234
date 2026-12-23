@@ -85,7 +85,7 @@ def apply(f,hook='A'):
         B.place_top(L,c,.62); lit(L['strip'],c,mm(lerp(-58,60,ease(.10+.80*t)),0,TOP),UP,.33,4,14); lit(L['glow'],c,mm(lerp(-58,60,ease(.10+.80*t)),0,TOP),UP,.35,.8,14); L['key'].data.energy=1.6
     elif i==1:    # 여의주에서 시작한 빛이 용의 몸을 따라
         pose(lev,C,1,[1]*5); e=ease(.03+.94*t); x,y=on_path(e)
-        c=set_camera(cam,(lerp(4,-5,e),lerp(-1,2,e),6),372,lerp(-6,-18,e),58,100,shift=(0,-.060),fstop=36)
+        c=set_camera(cam,(lerp(-4,-8,e),lerp(0,1,e),6),lerp(438,446,e),lerp(-6,-15,e),58,100,shift=(0,-.086),fstop=36)
         B.place_top(L,c,.42); k=ease(t/.12); p=mm(x,y,TOP); lit(L['spot'],c,p,UP,.30,2.6*lerp(.5,1,k)); lit(L['line'],c,p,UP,.29,5*k,lerp(10,60,e)); B.set_str(L['strip'],0); B.set_str(L['glow'],0)
     elif i==2:    # 다시 들어간다. 낮은 옆모습
         def P(g): u=g-a; pose(lev,C,1-ease((u-34)/12),[1-ease((u-8-2.5*(4-k))/24) for k in range(5)])
@@ -102,8 +102,8 @@ def apply(f,hook='A'):
         B.place_top(L,c,.72); x=lerp(-30,-8,t); lit(L['strip'],c,mm(x,0,TOP),UP,.33,3.2,14); lit(L['glow'],c,mm(x,0,TOP),UP,.35,.6,14)
     elif i=='B':  # 용의 얼굴 -> 뒤로 빠지며 1.5초에 카드가 나온다
         key_pose(f,lambda g:pose(lev,C,ease((g-32)/7),[spring((g-36-2*k)/14) for k in range(5)]))
-        e=ease((f-10)/38); c=set_camera(cam,(lerp(2,-9,e),lerp(2.5,-1,e),6),lerp(318,428,e),lerp(-8,-22,e),lerp(58,48,e),85*lerp(1.12,1,e),shift=(0,lerp(-.140,-.070,e)),fstop=40)
-        B.place_top(L,c,lerp(.40,.62,e)); k=ease(f/30); x,y=lerp(-6.5,3,k),lerp(-.5,2,k); q=lerp(.7,3.4,k); L['spot'].scale=(q,q,1); lit(L['spot'],c,mm(x,y,TOP),UP,.30,lerp(2.2,1.1,k)); L['spot'].scale=(q,q,1); B.set_str(L['strip'],0); B.set_str(L['glow'],0); L['key'].data.energy=1.6*e
+        e=ease((f-10)/38); c=set_camera(cam,(lerp(2,-9,e),lerp(2.5,-1,e),6),lerp(318,428,e),lerp(-8,-22,e),lerp(58,48,e),85*lerp(1.12,1,e),shift=(0,lerp(-.146,-.072,e)),fstop=40)
+        B.place_top(L,c,lerp(.40,.62,e)); k=ease(f/66); x,y=lerp(-6.5,3,k),lerp(-.5,2,k); q=lerp(.7,3.4,k); L['spot'].scale=(q,q,1); lit(L['spot'],c,mm(x,y,TOP),UP,.30,lerp(2.2,.95,k)); L['spot'].scale=(q,q,1); B.set_str(L['strip'],0); B.set_str(L['glow'],0); L['key'].data.energy=lerp(.5,1.6,ease(f/50))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('--frames',default='36'); ap.add_argument('--res',default='960x540'); ap.add_argument('--samples',type=int,default=48)
     ap.add_argument('--out',default=str(R/'03_frames/card')); ap.add_argument('--save'); ap.add_argument('--threads',type=int,default=0); ap.add_argument('--hook',default='A'); ap.add_argument('--every',default='0/1'); ap.add_argument('--expo',type=float,default=EXPO); ap.add_argument('--border'); ap.add_argument('--force',action='store_true')
