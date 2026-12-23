@@ -47,7 +47,7 @@ def build_case(art='unkaku',cards=True):
     for i in range(N):
         a,b=i,i+1; c,d=m-1-i-1,m-1-i
         F.append((3*m+a,3*m+b,3*m+c,3*m+d)); F.append((a,d,c,b))
-    lip=mesh('lip',V,F,steel,smooth=40)
+    lip=mesh('lip',V,F,metal_material('lipm',(.50,.505,.515),rough=.15),smooth=40)
     # --- 경첩 원통 3마디 ---
     parts=[tray,lip]
     for k,(a,b) in enumerate(((-45.3,-31.6),(-31.4,31.4),(31.6,45.3))):
@@ -105,19 +105,48 @@ def build_case(art='unkaku',cards=True):
         t=min(i/1.9,1); z=6.28+.52*math.sqrt(1-(1-t)**2)+.10*(1-(1-min(i/25,1))**2); L.append(rel(H(i),z))
     panel=loft('panel',L,nacre_material('nacre_'+art,T/f'{art}_art.png',T/f'{art}_nacre.png'),cap0=False,uv=U,smooth=60)
     parent([frame,lin,back,tab,panel],hinge)
-    # --- 명함 10장: 9장은 턱 아래, 맨 위 1장은 턱 위로 미끄러져 나온다 ---
+    # --- 명함 10장: 전부 앞판(포켓) 아래에 들어 있다 (open.png). 맨 위 1장만 card_curve 로 움직인다 ---
     top=None
     if cards:
-        for k in range(10):
-            z=.52+k*.315 if k<9 else 3.76; dx=[.05,-.08,.1,0,-.05,.07,-.1,.03,.06,0][k]
-            P=lambda i:rrect(90.2,52.3,.35,cy=-1.75,inset=i,step=20,seg=4)
-            c=loft(f'card{k}',[[(x+dx,y,z+dz) for x,y in P(i)] for i,dz in ((.05,0),(0,.05),(0,.21),(.05,.26))],paper); c.parent=root; top=c
+        for k in range(9):
+            z=.52+k*.285; dx=[.05,-.08,.1,0,-.05,.07,-.1,.03,.06][k]
+            P=lambda i:rrect(90.2,CD,.35,cy=CY0+CD/2,inset=i,step=20,seg=4)
+            c=loft(f'card{k}',[[(x+dx,y,z+dz) for x,y in P(i)] for i,dz in ((.05,0),(0,.05),(0,.21),(.05,.26))],paper); c.parent=root
+        n=72; V=[(x,0,0) for _ in range(n+1) for x in (-45.1,45.1)]*2; q=2*(n+1); F=[]
+        for i in range(n): a=2*i; F+=[(a+q,a+1+q,a+3+q,a+2+q),(a,a+2,a+3,a+1),(a,a+q,a+2+q,a+2),(a+1,a+3,a+3+q,a+1+q)]
+        F+=[(0,1,1+q,q),(q-2,2*q-2,2*q-1,q-1)]
+        top=mesh('card9',[tuple(c*MM for c in v) for v in V],F,paper); top.parent=root; bend_card(top,0,0)
     return root,hinge,top
-def pose(hinge,top,open_deg,slide,lift=0):
+CD=52.3; CY0=-27.9; CZ=.52+9*.285; CT=.26          # 명함 깊이, 앞 끝 y, 맨 위 장의 바닥 z, 두께
+LIPB=-14.0                                         # 앞판 양쪽 모서리가 끝나는 y: 여기까지는 앞판에 눌려 평평하다
+def profile(yf,th,n=72):
+    """명함 옆모습. 앞판 아래는 평평하고 그 뒤부터 th(rad)까지 휘어 올라간다"""
+    s0=max(0,LIPB-yf); Lb=max(.6,38*math.sqrt(s0/(LIPB-CY0))); y,z=yf,CZ; P=[(y,z,0)]; h=CD/n
+    for i in range(n):
+        a=th*ease(((i+.5)*h-s0)/Lb); y+=h*math.cos(a); z+=h*math.sin(a); P.append((y,z,a))
+    return P
+def lid_gap(y,z,deg):
+    """점에서 열린 뚜껑 안쪽 면까지의 거리(mm). 음수면 뚫은 것"""
+    a=math.radians(deg); dy,dz=y-AX[0],z-AX[1]; return 1.57-(dy*math.sin(a)+dz*math.cos(a))
+def card_state(e,deg):
+    """e 0~1: 뒤가 먼저 들려 경첩을 넘고, 뒤로 빠지며 뚜껑에 기댄다"""
+    yf=lerp(CY0,LIPB+.1,ease((e-.14)/.86)); lift=math.radians(10)*ease(e/.34)
+    g=lambda th:(lambda q:lid_gap(q[0]-CT*math.sin(q[2]),q[1]+CT*math.cos(q[2]),deg))(profile(yf,th)[-1])-.25
+    lo=lift
+    if g(lift)<0:
+        lo,hi=lift,math.radians(60)
+        for _ in range(30):
+            m=(lo+hi)/2; lo,hi=(m,hi) if g(m)<0 else (lo,m)
+    return yf,lo
+def bend_card(o,e,deg):
+    P=profile(*(card_state(e,deg) if e>0 else (CY0,0))); co=[]
+    for up in (0,CT):
+        for y,z,a in P: co+=[(x*MM,(y-up*math.sin(a))*MM,(z+up*math.cos(a))*MM) for x in (-45.1,45.1)]
+    for v,c in zip(o.data.vertices,co): v.co=c
+    o.data.update(); return P
+def pose(hinge,top,open_deg,e=0):
     hinge.rotation_euler=(-math.radians(open_deg),0,0)
-    if top:   # 뒤 모서리를 축으로 앞이 살짝 들리며 앞으로 나온다
-        q=Matrix.Rotation(-math.radians(lift),4,'X'); pv=Vector((0,24.4,3.76))*MM
-        top.matrix_local=Matrix.Translation(pv+Vector((0,-slide*MM,0)))@q@Matrix.Translation(-pv)
+    if top: bend_card(top,e,open_deg)
 
 # ---------- 장면 ----------
 def scene_common():
@@ -160,7 +189,7 @@ def key_pose(f,fn):
     h,tp=_c['case'][1:]
     for g in (f-1,f+1,f):
         fn(g)
-        for o in (h,tp):
+        for o in (h,):
             if o: o.keyframe_insert('location',frame=g); o.keyframe_insert('rotation_euler',frame=g)
     bpy.context.scene.frame_set(f)
 SHOTS=[(0,60),(60,132),(132,228),(228,288),(288,360)]
@@ -184,7 +213,7 @@ def apply(f,hook='A'):
         c=set_camera(cam,(0,.5,6.5),d,-4,56,100,shift=(0,-.069),fstop=40)
         place_top(L,c,.60); sweep(L,c,lerp(-62,66,ease(.08+.86*t)),5)
     elif i==2:
-        def P(g): u=(g-a)/(b-a-1); pose(hinge,top,lid_c(u),20*ease((u-.58)/.30),9*ease((u-.56)/.30))
+        def P(g): u=(g-a)/(b-a-1); pose(hinge,top,lid_c(u),min(max((u-.58)/.32,0),1))
         key_pose(f,P)
         c=set_camera(cam,(0,-4,18),lerp(690,665,ease(t)),-30,33,85,shift=(.245,-.005),fstop=32,focus=(0,-18,6))
         k=.55/c.z; aim(L['top2'],(-c.x*k,-c.y*k,.55),(0,0,0)); set_str(L['top2'],.62)   # 닫혀 있는 첫 순간에도 문양이 살아 있게
@@ -199,7 +228,7 @@ def apply(f,hook='A'):
         c=set_camera(cam,(0,0,6),lerp(660,628,ease(t)),0,60,70,shift=(0,-.025),fstop=40)
         L['top'].scale=(1.5,1.2,1); place_top(L,c,.66); L['top'].scale=(1.5,1.2,1); sweep(L,c,lerp(-185,185,ease(.04+.92*t)),5)
     elif i=='B':   # 훅 B: 첫 1초 안에 열리고, 기운 뚜껑 바깥 문양이 빛을 받는다
-        def P(g): pose(hinge,top,HB[2]*ease((g-1)/23),0)
+        def P(g): pose(hinge,top,HB[2]*ease((g-1)/23))
         key_pose(f,P); bpy.context.view_layer.update()
         c=set_camera(cam,(0,2,14),lerp(490,508,ease(t)),HB[0],HB[1],85,shift=(0,-.085),fstop=36,focus=(0,0,14))
         place_top(L,c,.60); L['key'].data.energy=2.6*ease(f/20)
