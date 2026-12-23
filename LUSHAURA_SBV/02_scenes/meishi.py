@@ -103,7 +103,7 @@ def build_case(art='unkaku',cards=True):
     L=[]
     for i in (.08,.12,.2,.32,.5,.75,1.05,1.4,1.8,2.4,3.2,5,8,12,16,20,23,24.8):
         t=min(i/1.9,1); z=6.28+.52*math.sqrt(1-(1-t)**2)+.10*(1-(1-min(i/25,1))**2); L.append(rel(H(i),z))
-    panel=loft('panel',L,nacre_material('nacre_'+art,T/f'{art}_art.png',T/f'{art}_nacre.png'),cap0=False,uv=U,smooth=60)
+    panel=loft('panel',L,nacre_material('nacre_'+art,T/f'{art}_art.png',T/f'{art}_nacre.png',sat=1.4 if art=='sipjangsaeng' else 1.15),cap0=False,uv=U,smooth=60)
     parent([frame,lin,back,tab,panel],hinge)
     # --- 명함 10장: 전부 앞판(포켓) 아래에 들어 있다 (open.png). 맨 위 1장만 card_curve 로 움직인다 ---
     top=None

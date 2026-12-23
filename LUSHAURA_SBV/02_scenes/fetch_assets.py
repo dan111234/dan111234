@@ -37,6 +37,10 @@ pen/2_maehwa_white.png 10XO5_5HkhCD3b4h0DxNnEFengU_n45eL
 pen/2_maehwa_red.png 1u-oxTWu2pPK-0ywLaV2nG___8upEi-eN
 pen/ref_inhand.gif 1o0pHqN6vDUYxtoQsARso1woC48wBNZDs
 pen/ref_case_open.png 1B5BAVAkdEihVYXMoI-5YcK9ecSf4y50T'''
+# 공개 링크가 없는 파일: 직접 내려받아 00_src/meishi 에 둔다 (구름학_1000x1000_투명.png, 송학_1000x1000_투명.png)
+PRIVATE={'meishi/real_unkaku.png':'10ven7kiyLh0ASeezlyj8b4CI9gAXByH2','meishi/real_songhak.png':'1naozkd-WkZkElH0U5vOw9bv6B_6CsNqB'}
+for p,i in PRIVATE.items():
+    if not (R/p).exists(): print('직접 받아야 함:',p,i)
 for l in A.splitlines():
     p,i=l.split(); f=R/p; f.parent.mkdir(parents=True,exist_ok=True)
     if f.exists(): continue

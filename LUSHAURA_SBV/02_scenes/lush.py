@@ -13,8 +13,8 @@ def link(o): bpy.context.scene.collection.objects.link(o); return o
 def _bsdf(name):
     m=bpy.data.materials.new(name); m.use_nodes=True
     return m,m.node_tree,next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-def nacre_material(name,art_png,mask_png,film=(280,520),tilt=.13,metal=.85,rough=.28,coat_rough=.03,film_ior=1.33,cell=560):
-    import json; P=json.loads(os.environ.get('NACRE','{}')); film=P.get('film',film); tilt=P.get('tilt',tilt); metal=P.get('metal',metal); rough=P.get('rough',rough); film_ior=P.get('ior',film_ior); cell=P.get('cell',cell); sat=P.get('sat',1.4); gain=P.get('gain',1.3)
+def nacre_material(name,art_png,mask_png,film=(280,520),tilt=.13,metal=.85,rough=.28,coat_rough=.03,film_ior=1.33,cell=560,sat=1.4):
+    import json; P=json.loads(os.environ.get('NACRE','{}')); film=P.get('film',film); tilt=P.get('tilt',tilt); metal=P.get('metal',metal); rough=P.get('rough',rough); film_ior=P.get('ior',film_ior); cell=P.get('cell',cell); sat=P.get('sat',sat); gain=P.get('gain',1.3)
     m,nt,b=_bsdf(name); N,L=nt.nodes,nt.links
     def tex(p,data=False):
         n=N.new('ShaderNodeTexImage'); n.image=bpy.data.images.load(str(p)); n.interpolation='Cubic'; n.extension='EXTEND'
