@@ -20,11 +20,12 @@ def frames(prod,hook,fr,out):
 def clean(d):
     """꺼질 때 쓰다 만 그림이 있으면 그 장만 지워 다시 그리게 한다"""
     import cv2
-    for f in sorted(d.glob('*.png'),key=lambda p:p.stat().st_mtime)[-3:]:
+    for f in sorted(d.glob('*.png'),key=lambda p:p.stat().st_mtime)[-8:]:
         if cv2.imread(str(f),-1) is None: say('  쓰다 만 프레임을 다시 그림:',f.name); f.unlink()
 def main():
     if not str(R).isascii(): stop(f'폴더 경로에 한글이 있으면 안 됩니다. C:\\LUSHAURA 로 옮긴 뒤 다시 실행해 주세요. (지금: {R})')
-    if shutil.disk_usage(R).free<30e9 and not LIM: stop('디스크에 빈 공간이 30GB 이상 필요합니다.')
+    need=2e9+13e6*max(0,420*len(todo)-sum(len(list((R/f'03_frames/{p}').glob('*/*.png'))) for p in todo))
+    if shutil.disk_usage(R).free<need and not LIM: stop(f'디스크에 빈 공간이 {need/1e9:.0f}GB 이상 필요합니다.')
     if not shutil.which('ffmpeg') or os.environ.get('NOFFPROBE'):
         import imageio_ffmpeg; T=R/'tools'; T.mkdir(exist_ok=True); x=T/('ffmpeg.exe' if os.name=='nt' else 'ffmpeg')
         if not x.exists(): shutil.copy2(imageio_ffmpeg.get_ffmpeg_exe(),x)
