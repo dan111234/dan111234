@@ -1,0 +1,28 @@
+{
+  "name": "lushaura-site",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "fonts": "node scripts/fonts.mjs",
+    "dev": "npm run fonts && astro dev",
+    "build": "npm run fonts && astro build",
+    "check": "node scripts/check-dist.mjs",
+    "preview": "astro preview",
+    "deploy": "npm run build && npm run check && npx wrangler pages deploy dist --project-name=lushaura-najeon --branch=main"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource/libre-caslon-display": "^6.0.0",
+    "@fontsource/noto-sans-jp": "^6.0.0",
+    "@fontsource/noto-serif-jp": "^6.0.0",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2"
+  }
+}

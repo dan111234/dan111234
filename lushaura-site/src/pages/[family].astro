@@ -1,0 +1,7 @@
+---
+import Family from '../views/Family.astro';
+import { familyOrder } from '../data/products';
+export const getStaticPaths = () => familyOrder.map((family) => ({ params: { family } }));
+const { family } = Astro.params as { family: (typeof familyOrder)[number] };
+---
+<Family lang="en" family={family} />

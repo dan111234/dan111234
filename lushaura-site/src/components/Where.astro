@@ -1,0 +1,25 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import { anyUsLive, familyOrder } from '../data/products';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const rows = [[t.buy.statusJp, t.buy.jpBody], [t.buy.statusUs, anyUsLive() ? t.buy.usLiveBody : t.buy.usSoonBody]];
+if (lang === 'en') rows.reverse();
+---
+<section class="band wrap where" id="buy">
+  <div><h2>{t.home.buyTitle}</h2><p class="lead">{t.home.buyLead}</p></div>
+  <dl>{rows.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+    <div><dt>{t.buy.shop}</dt><dd class="types">{familyOrder.map((f) => <a href={href(lang, `/${f}/`)}>{t.families[f].short}</a>)}</dd></div>
+  </dl>
+</section>
+<style>
+  .where { display: grid; grid-template-columns: 5fr 7fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); }
+  .lead { margin-top: 1.25rem; max-width: 26em; }
+  dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: .25rem 1.5rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+  dl > div:last-child { border-bottom: 1px solid var(--rule); }
+  dt { font-weight: var(--strong); }
+  .types { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-block: -.6rem; } .types a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  @media (max-width: 820px) { .where { grid-template-columns: 1fr; } dl > div { grid-template-columns: 1fr; } .types { margin-block: 0; } }
+</style>

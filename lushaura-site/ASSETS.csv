@@ -1,0 +1,63 @@
+﻿원본 경로,새 이름,해상도,용도,글자 유무
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M1_hero_base.png,src/assets/scenes/hero.webp,1536x1024,홈 첫 화면,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M2-3_gift_base.png,src/assets/scenes/gift.webp,1536x1024,홈·선물,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M2-2_keep_base.png,src/assets/scenes/keep.webp,1536x1024,보석함,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M3-1_shell_base.png,src/assets/scenes/shell.webp,1536x1024,홈·자개 이야기,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M3-2_line_base.png,src/assets/scenes/line.webp,1536x1024,자개 이야기,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M3-4_velvet_base.png,src/assets/scenes/velvet.webp,1536x1024,보석함,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M3-5_metal_base.png,src/assets/scenes/card-holder-open.webp,608x700,명함케이스(열린 케이스 부분만 잘라 사용),없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-1_botan_base.png,src/assets/scenes/peony.webp,1536x1024,문양,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-2_tsurumatsu_base.png,src/assets/scenes/crane-pine.webp,1536x1024,문양,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-3_jujangsaeng_base.png,src/assets/scenes/longlife.webp,1536x1024,명함케이스·문양,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-4_chokarakusa_base.png,src/assets/scenes/scroll.webp,1536x1024,문양·카드케이스,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-5_ume_base.png,src/assets/scenes/plum.webp,1536x1024,손거울·문양,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M4-6_ryu_base.png,src/assets/scenes/dragon.webp,1536x1024,카드케이스·볼펜·문양,없음
+LUSHAURA_아마존JP_이미지제작_20261105/00_공통_A+/01_베이스/APLUS_M1_hero_base.png,src/assets/scenes/hero-mobile.webp,1084x1024,홈 첫 화면(모바일 크롭),없음
+LUSHAURA_아마존JP_이미지제작_20261105/03_쌍합_나비당초/99_완성/썸네일/2 나비당초.png,src/assets/products/ssanghap-cho-open.webp,1254x1254,보석함,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/썸네일_문양수정_20261110/1번_메인_닫힌손거울/01_N_매화.png,src/assets/products/mirror-ume.webp,1034x1125,손거울 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/썸네일_문양수정_20261110/1번_메인_닫힌손거울/02_N_꽃나비.png,src/assets/products/mirror-hanacho.webp,1015x1106,손거울 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/썸네일_문양수정_20261110/1번_메인_닫힌손거울/03_N_초충도.png,src/assets/products/mirror-sochu.webp,1052x1130,손거울 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/썸네일_문양수정_20261110/1번_메인_닫힌손거울/04_K_나비흰.png,src/assets/products/mirror-shirocho.webp,1047x1125,손거울 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/썸네일_문양수정_20261110/1번_메인_닫힌손거울/05_K_목단꽃흰.png,src/assets/products/mirror-botan.webp,1025x1110,손거울 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/01_손거울_중N·중K/99_완성/_clean/MIRROR_S5_SHIROCHO_V6_clean.jpg,src/assets/products/mirror-open.webp,1089x1133,손거울 열린 모습(왼쪽 거울만),없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/1 용.png,src/assets/products/pen-ryu-case.webp,1186x1186,볼펜 선물 케이스,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/2 용문양.png,src/assets/products/pen-ryu-detail.webp,544x1254,볼펜 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/3 용.png,src/assets/products/pen-ryu.webp,1254x1254,볼펜 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/1 꽃학.png,src/assets/products/pen-tsuru-case.webp,1185x1187,볼펜 선물 케이스,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/2 꽃학.png,src/assets/products/pen-tsuru-detail.webp,546x1254,볼펜 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/3 꽃학.png,src/assets/products/pen-tsuru.webp,1254x1254,볼펜 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/1 매화백.png,src/assets/products/pen-hakubai-case.webp,1186x1184,볼펜 선물 케이스,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/2 매화백.png,src/assets/products/pen-hakubai-detail.webp,545x1254,볼펜 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/3 매화백.png,src/assets/products/pen-hakubai.webp,1254x1254,볼펜 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/1 매화적.png,src/assets/products/pen-koubai-case.webp,1186x1184,볼펜 선물 케이스,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/2 매화적.png,src/assets/products/pen-koubai-detail.webp,545x1254,볼펜 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/3 매화적.png,src/assets/products/pen-koubai.webp,1254x1254,볼펜 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/03_쌍합_나비당초/99_완성/썸네일/1 나비당초.png,src/assets/products/ssanghap-cho.webp,1211x919,보석함 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/03_쌍합_나비당초/99_완성/썸네일/3 나비당초 앞뷰.png,src/assets/products/ssanghap-cho-front.webp,1221x485,보석함·크기 비교,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/1 학.png,src/assets/products/jbox-tsuru10.webp,1204x1156,보석함 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/2 학 위.png,src/assets/products/jbox-tsuru10-top.webp,1164x1247,보석함 위,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/3 학 앞.png,src/assets/products/jbox-tsuru10-front.webp,1186x619,보석함 앞,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/송학검정1.png,src/assets/products/jbox-shokaku11.webp,1243x1217,보석함 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/2 송학검정 위.png,src/assets/products/jbox-shokaku11-top.webp,1187x883,보석함 위,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/3 송학검정 앞.png,src/assets/products/jbox-shokaku11-front.webp,1237x732,보석함 앞,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/1 목단꽃검정.png,src/assets/products/jbox-botan13.webp,1193x1042,보석함 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/2 목단꽃검정 위.png,src/assets/products/jbox-botan13-top.webp,1179x831,보석함 위,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/3 목단꽃검정 앞.png,src/assets/products/jbox-botan13-front.webp,1794x742,보석함 앞,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/메인 십장생도.png,src/assets/products/meishi-jucho.webp,1169x789,명함케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/1 십장생도.png,src/assets/products/meishi-jucho-front.webp,1204x768,명함케이스 정면·크기 비교,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/3 십장생도.png,src/assets/products/meishi-jucho-gift.webp,1224x929,명함케이스 선물 상자,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/메인 송학.png,src/assets/products/meishi-shokaku.webp,1170x788,명함케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/1 송학.png,src/assets/products/meishi-shokaku-front.webp,1204x768,명함케이스 정면·크기 비교,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/3 송학.png,src/assets/products/meishi-shokaku-gift.webp,1224x929,명함케이스 선물 상자,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/메인 구름학.png,src/assets/products/meishi-unkaku.webp,1170x789,명함케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/1 구름학.png,src/assets/products/meishi-unkaku-front.webp,1204x767,명함케이스 정면·크기 비교,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/3 구름학.png,src/assets/products/meishi-unkaku-gift.webp,1224x930,명함케이스 선물 상자,없음
+LUSHAURA_아마존JP_이미지제작_20261105/06_카드케이스M/99_완성/썸네일/2 용.png,src/assets/products/cc-ryu.webp,1916x1171,카드케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/06_카드케이스M/99_완성/썸네일/2 송학.png,src/assets/products/cc-shokaku.webp,1903x1171,카드케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/06_카드케이스M/99_완성/썸네일/2 당초문.png,src/assets/products/cc-karakusa.webp,1209x733,카드케이스 메인,없음
+LUSHAURA_아마존JP_이미지제작_20261105/02_자개볼펜/99_완성/썸네일 수정/3 용.png,src/assets/products/pen-ryu-upright.webp,122x1231,크기 비교(세로로 돌려 배경 제거),없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/2 송학검정 위.png,src/assets/motifs/crane.webp,1064x754,문양 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/06_카드케이스M/99_완성/썸네일/2 용.png,src/assets/motifs/dragon.webp,1618x962,문양 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/04_미니보석함_3종/99_완성/썸네일 수정/2 목단꽃검정 위.png,src/assets/motifs/peony.webp,1052x668,문양 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/05_명함케이스N/99_완성/썸네일 수정/1 십장생도.png,src/assets/motifs/longlife.webp,1122x632,문양 확대,없음
+LUSHAURA_아마존JP_이미지제작_20261105/06_카드케이스M/99_완성/썸네일/2 당초문.png,src/assets/motifs/scroll.webp,1046x608,문양 확대,없음

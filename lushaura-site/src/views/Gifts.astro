@@ -1,0 +1,41 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { giftPicks } from '../data/gifts';
+import { byFamily } from '../data/products';
+import Img from '../components/Img.astro';
+import Picks from '../components/Picks.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang]; const g = t.gifts;
+// 볼펜 4종처럼 제품군 하나만 추천하는 상황은 낱개로 펼쳐 보여 준다
+const picks = giftPicks.map((list) => (list.length === 1 && 'family' in list[0] ? byFamily(list[0].family).map((p) => ({ sku: p.sku })) : list));
+---
+<Base lang={lang} path="/gifts/" title={g.title} description={g.description} crumbs={[{ name: t.nav.gifts, path: '/gifts/' }]}>
+  <section class="top on-sand">
+    <div class="copy"><h1>{g.h1}</h1><p class="lead">{g.lead}</p></div>
+    <Img src="scenes/gift" alt={t.home.giftAlt} widths={[640, 1024, 1536]} sizes="(max-width: 820px) 100vw, 62vw" eager />
+  </section>
+  <div class="wrap list">
+    {t.occasions.map((o, i) => (
+      <section><div><h2>{o.name}</h2><p>{o.why}</p></div><Picks lang={lang} picks={picks[i]} size="m" /></section>
+    ))}
+  </div>
+  <section class="on-ground box">
+    <Img src="products/meishi-unkaku-gift" alt={g.boxAlt} widths={[480, 768, 1224]} sizes="(max-width: 820px) 92vw, 46vw" />
+    <div><h2>{g.boxTitle}</h2><p class="lead">{g.boxBody}</p><a class="link" href={href(lang, '/motifs/')}>{g.motifLink}</a></div>
+  </section>
+</Base>
+<style>
+  .top { display: grid; grid-template-columns: 38fr 62fr; align-items: center; }
+  .copy { padding: 3rem 1rem 3rem max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); } .copy .lead { margin-top: 1.25rem; }
+  .copy h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); } :global(html:lang(ja)) .copy h1 { font-size: clamp(1.9rem, 3.4vw, 3rem); }
+  .top :global(img) { width: 100%; height: min(38rem, 80vh); object-fit: cover; object-position: 60% 50%; }
+  .list { padding-block: clamp(2rem, 4vw, 3.5rem) var(--band); }
+  .list section { display: grid; grid-template-columns: 4fr 8fr; gap: 1.75rem clamp(2rem, 5vw, 5rem); padding-block: clamp(2.25rem, 4vw, 3.5rem); border-bottom: 1px solid var(--rule); }
+  .list h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); } :global(html:lang(ja)) .list h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); } .list p { margin-top: .75rem; max-width: 22em; }
+  .box { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: var(--band) max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
+  .box div { display: grid; gap: 1.1rem; justify-items: start; }
+  @media (max-width: 820px) { .top, .list section, .box { grid-template-columns: minmax(0, 1fr); } .copy { padding: 2.5rem var(--gutter) 2rem; } .top :global(img) { height: 62vw; } }
+</style>

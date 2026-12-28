@@ -1,0 +1,23 @@
+---
+import type { Lang } from '../i18n';
+import { ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { anyUsLive } from '../data/products';
+import type { FaqId } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang]; const q = t.faq;
+// 미국 판매 답변은 products.ts 의 us.status 를 따라 자동으로 바뀐다
+const order: FaqId[] = ['real', 'photo', 'care', 'tap', 'refill', anyUsLive() ? 'usLive' : 'usSoon'];
+const items = order.map((id) => q.items[id]).filter((i) => i !== undefined);
+const ld = { '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) };
+---
+<Base lang={lang} path="/faq/" title={q.title} description={q.description} crumbs={[{ name: t.nav.faq, path: '/faq/' }]} jsonLd={[ld]}>
+  <div class="wrap page"><h1>{q.h1}</h1><div>{items.map((i) => <section><h2>{i.q}</h2><p>{i.a}</p></section>)}</div></div>
+</Base>
+<style>
+  .page { display: grid; grid-template-columns: 4fr 8fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--band); }
+  :global(html:lang(ja)) h1 { font-size: clamp(1.9rem, 3.4vw, 3rem); }
+  section { border-top: 1px solid var(--rule); padding-block: 1.6rem 1.8rem; } h2 { font-size: var(--h3); margin-bottom: .6rem; }
+  @media (max-width: 820px) { .page { grid-template-columns: 1fr; } }
+</style>

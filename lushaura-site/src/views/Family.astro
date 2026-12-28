@@ -1,0 +1,202 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { byFamily, products, type Family, type Product } from '../data/products';
+import { motif } from '../data/motifs';
+import type { FaqId } from '../i18n/ui';
+import { SITE_URL } from '../config';
+import Img from '../components/Img.astro';
+import Buy from '../components/Buy.astro';
+import Picks from '../components/Picks.astro';
+interface Props { lang: Lang; family: Family }
+const { lang, family } = Astro.props;
+const t = ui[lang]; const f = t.families[family]; const x = t.family;
+const items = byFamily(family); const path = `/${family}/`;
+const faqs: Record<Family, FaqId[]> = {
+  'compact-mirrors': ['real', 'photo'], 'ballpoint-pens': ['refill', 'photo'], 'jewelry-boxes': ['photo', 'real'], 'business-card-holders': ['real', 'photo'], 'card-cases': ['tap', 'photo'],
+};
+const qa = faqs[family].map((id) => t.faq.items[id]!);
+const meaning = (p: Product) => p.motifs.map((m) => `${motif(m).name[lang]}${lang === 'ja' ? '：' : ': '}${p.meaning?.[lang] ?? motif(m).meaning[lang]}`);
+// 문양 단추에 쓰는 짧은 이름
+const short = (p: Product) => lang === 'ja' ? p.name.ja.split(' ').slice(1).join(' ') : p.name.en.replace(/ (Compact Mirror|Ballpoint Pen|Double Jewelry Box|Jewelry Box|Card Holder|Card Case)$/, '');
+const thumb = (p: Product) => (family === 'ballpoint-pens' ? p.images[1] : p.images[0]);
+const others = (p: Product) => products.filter((q) => q.family !== family && q.motifs.some((m) => p.motifs.includes(m)));
+const video = lang === 'ja' && family !== 'card-cases' ? `/video/${family}.mp4` : null;
+const itemList = { '@type': 'ItemList', name: f.name, itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name[lang], url: new URL(`${href(lang, path)}#${p.slug}`, SITE_URL).href })) };
+const openFirst = family === 'compact-mirrors';
+const sz = '(max-width: 900px) 100vw, 50vw';
+---
+<Base lang={lang} path={path} title={f.title} description={f.description} og={family} crumbs={[{ name: f.name, path }]} jsonLd={[itemList]}>
+  <div class={`stage ${family}`}>
+    <div class="top">
+      <nav aria-label={t.breadcrumb} class="crumb"><a href={href(lang, '/')}>{t.nav.home}</a><span aria-hidden="true">/</span><span aria-current="page">{f.name}</span></nav>
+      <h1>{f.name}</h1>
+      <p class="lead">{f.lead}</p>
+    </div>
+    <nav class="picker" data-picker aria-label={x.choose}>
+      <p id="pick">{x.choose}</p>
+      <ul>{items.map((p) => (
+        <li><a href={`#${p.slug}`} data-name={p.name[lang]}>
+          <span class="th"><Img src={thumb(p).src} alt="" widths={[120, 240]} sizes="84px" eager={false} /></span><span>{short(p)}</span>
+        </a></li>))}
+      </ul>
+      <p class="vh" aria-live="polite" data-live></p>
+    </nav>
+    {items.map((p, i) => (
+      <article class:list={['piece', { on: i === 0 }]} data-piece={p.slug} id={p.slug} aria-label={p.name[lang]}>
+        <div class:list={['media', `n${p.images.length}`]}>
+          {p.images.map((im, k) => (
+            <figure class:list={[im.role, { photo: im.photo }]}>
+              <Img src={im.src} alt={im.alt[lang]} widths={k === 0 ? [360, 640, 960, 1254] : [320, 640]} sizes={k === 0 ? sz : '(max-width: 900px) 50vw, 25vw'} eager={i === 0 && k === 0} />
+              {openFirst && im.role === 'open' && <figcaption>{x.openCaption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+        <div class="info">
+          <h2>{p.name[lang]}</h2>
+          <dl>
+            <div><dt>{x.meaning}</dt>{meaning(p).map((s) => <dd>{s}</dd>)}</div>
+            {p.size && <div><dt>{x.size}</dt><dd>{p.size[lang]}</dd></div>}
+            {p.features && <div><dt>{x.features}</dt><dd>{p.features[lang]}</dd></div>}
+          </dl>
+          {family === 'card-cases' && <p class="tap">{x.tapNote}</p>}
+          <Buy lang={lang} product={p} />
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <section class="wrap band facts">
+    <h2>{family === 'jewelry-boxes' ? x.sizes : x.details}</h2>
+    <dl>
+      {family === 'jewelry-boxes' && items.map((p) => <div><dt><a href={`#${p.slug}`} data-jump>{short(p)}</a></dt><dd>{p.size![lang]}</dd></div>)}
+      {f.facts.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+      <div><dt>{x.care}</dt><dd>{x.careBody}</dd></div>
+    </dl>
+  </section>
+
+  {f.stories.map((s) => (
+    <section class:list={['story', 'on-sand', { tall: s.image.endsWith('card-holder-open') }]}>
+      <Img src={s.image} alt={s.alt} widths={[640, 1024, 1536]} sizes="(max-width: 900px) 100vw, 66vw" />
+      <div><h2>{s.title}</h2><p>{s.body}</p></div>
+    </section>
+  ))}
+
+  {video && (
+    <section class="wrap band vid">
+      <h2>{x.video}</h2>
+      <button type="button" data-video={video} data-label={f.name}>
+        <img src={`/video/${family}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+        <span>{x.playVideo}</span>
+      </button>
+    </section>
+  )}
+
+  <section class="wrap band tail">
+    <div>
+      <h2>{x.questions}</h2>
+      <dl class="qa">{qa.map((q) => <div><dt>{q.q}</dt><dd>{q.a}</dd></div>)}</dl>
+      <a class="link" href={href(lang, '/faq/')}>{x.allQuestions}</a>
+    </div>
+    <div class="same">
+      {items.map((p, i) => <div class:list={['piece-only', { on: i === 0 }]} data-piece={p.slug}><h2>{others(p).length ? x.sameMotif : t.motifs.h1}</h2><h3 class="nojs">{short(p)}</h3>
+        {others(p).length ? <Picks lang={lang} picks={others(p).map((q) => ({ sku: q.sku }))} /> : <a class="link" href={href(lang, '/motifs/')}>{t.gifts.motifLink}</a>}</div>)}
+    </div>
+  </section>
+</Base>
+<style>
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: clamp(2rem, 4.5vw, 4.5rem); border-top: 1px solid var(--rule); }
+  .top { grid-column: 2; padding: 1.4rem var(--gutter) 0 0; }
+  .crumb { font-size: .9375rem; color: var(--muted); display: flex; gap: .6rem; align-items: center; }
+  .crumb a { color: inherit; min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .top h1 { font-size: clamp(2.4rem, 4.4vw, 4rem); margin-top: .3rem; }
+  :global(html:lang(ja)) .top h1 { font-size: clamp(1.75rem, 2.9vw, 2.6rem); }
+  .top .lead { margin-top: .8rem; max-width: 30em; }
+  .picker { grid-column: 2; padding: 1.35rem var(--gutter) 0 0; }
+  .picker > p:first-child { font-weight: var(--strong); margin-bottom: .55rem; }
+  .picker ul { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .picker li { flex: 0 1 6.4rem; }
+  .picker a { display: grid; gap: .35rem; color: var(--ink); text-decoration: none; font-size: .9rem; line-height: 1.25; height: 100%; align-content: start; }
+  .picker .th { background: var(--tile); height: 5.1rem; display: grid; place-items: center; padding: .45rem; border-bottom: 3px solid transparent; }
+  .picker .th :global(picture) { display: contents; }
+  .picker .th :global(img) { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+  .ballpoint-pens .picker .th { padding: 0; overflow: hidden; } .ballpoint-pens .picker .th :global(img) { height: 5.1rem; object-fit: cover; object-position: 50% 42%; }
+  .picker a:hover .th { border-color: var(--rule); }
+  .picker a[aria-current] .th { border-color: var(--plum); } .picker a[aria-current] > span:last-child { font-weight: var(--strong); }
+
+  /* JS 가 없으면 모든 제품이 차례로 보이고, 있으면 고른 제품만 보인다 */
+  .piece { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: 2rem; border-top: 1px solid var(--rule); }
+  .media { grid-column: 1; } .info { grid-column: 2; }
+  :global(.js) .piece { display: none; } :global(.js) .piece.on { display: contents; }
+  :global(.js) .media { grid-row: 1 / 4; } :global(.js) .info { grid-row: 3; }
+  :global(.js) .piece-only:not(.on), :global(.js) .nojs { display: none; }
+
+  .media { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 2px; min-height: 46rem; }
+  .media figure { background: var(--tile); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; position: relative; min-height: 0; overflow: hidden; }
+  .media figure:first-child { grid-column: 1 / -1; }
+  .media :global(picture) { display: contents; }
+  .media :global(img) { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+  .media figure:first-child :global(img) { max-height: 35rem; padding: clamp(1.5rem, 3.5vw, 3.5rem); filter: drop-shadow(0 22px 22px rgb(27 28 30 / .22)); }
+  .media figure:not(:first-child) { height: 14.5rem; } .media figure:not(:first-child) :global(img) { padding: 1.4rem; max-height: 14.5rem; }
+  .media figure.photo :global(img) { padding: 0 !important; object-fit: cover; max-height: none; filter: none !important; }
+  .media .main.photo { min-height: 31rem; } .media .main.photo :global(img) { position: absolute; inset: 0; object-position: 50% 45%; }
+  .n1 { grid-template-rows: 1fr; }
+  /* 볼펜: 긴 제품이 잘리지 않게 세로로 크게 */
+  .ballpoint-pens .media { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+  .ballpoint-pens .media figure:first-child { grid-column: 1; grid-row: 1 / 3; }
+  .ballpoint-pens .media figure:not(:first-child) { height: auto; } .ballpoint-pens .media figure:not(:first-child) :global(img) { max-height: 21rem; padding: 1.2rem; }
+  /* 손거울: 닫힌 모습과 열린 모습을 나란히 */
+  .n2 { grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr; } .n2 figure:first-child { grid-column: 1; } .n2 figure:not(:first-child) { height: auto; } .n2 figure:first-child :global(img) { padding: 1.75rem; } .n2 .open :global(img) { max-height: 22rem; }
+  .n2 .open { grid-template: 1fr auto 1fr / minmax(0, 1fr); } .n2 .open :global(img) { grid-row: 2; height: auto; padding: 1rem; }
+  figcaption { grid-row: 3; align-self: start; justify-self: stretch; padding-inline: 1rem; font-size: .9rem; line-height: 1.35; color: var(--muted); }
+
+  .info { padding: 1.6rem var(--gutter) 2.5rem 0; }
+  .info h2 { font-size: var(--h3); }
+  .info dl { margin-block: .8rem 1.35rem; }
+  .info dl dd + dd { grid-column: 2; margin-top: -.6rem; }
+  .info dl div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding-block: .3rem; }
+  dt { font-weight: var(--strong); }
+  .tap { border-left: 3px solid var(--plum); padding-left: .9rem; margin-bottom: 1.35rem; max-width: 30em; }
+
+  .facts { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
+  .facts dl > div { display: grid; grid-template-columns: 10rem 1fr; gap: .25rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--rule); }
+  .facts dl > div:last-child { border-bottom: 1px solid var(--rule); }
+  .facts dt a { display: inline-block; padding-block: .8rem; margin-block: -.8rem; }
+  .story { display: grid; grid-template-columns: 2fr 1fr; align-items: end; }
+  .story :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .story.tall { grid-template-columns: 5fr 7fr; } .story.tall :global(img) { aspect-ratio: 608 / 700; }
+  .story div { padding: 3rem var(--gutter) clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 3.5vw, 3.5rem); display: grid; gap: 1rem; }
+  .story h2 { font-size: clamp(1.8rem, 2.9vw, 2.6rem); } :global(html:lang(ja)) .story h2 { font-size: clamp(1.4rem, 2.1vw, 1.9rem); }
+
+  .vid { padding-bottom: 0; display: grid; gap: 1.75rem; }
+  .vid button { position: relative; max-width: 60rem; } .vid :global(video), .vid img { width: 100%; max-width: 60rem; }
+  .vid button span { position: absolute; left: 1.25rem; bottom: 1.25rem; background: var(--ink); color: #fff; padding: .8rem 1.4rem; font-weight: var(--strong); border-radius: 2px; }
+  .vid button:hover span { background: var(--abalone); }
+
+  .tail { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(2rem, 6vw, 6rem); }
+  .tail h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); margin-bottom: 1.5rem; } :global(html:lang(ja)) .tail h2 { font-size: clamp(1.3rem, 1.9vw, 1.7rem); }
+  .qa div { padding-block: 1rem; border-top: 1px solid var(--rule); } .qa { margin-bottom: .75rem; } .qa dd { margin-top: .3rem; max-width: 34em; }
+  .same :global(.picks) { flex-direction: column; } .nojs { margin-block: 1rem .5rem; }
+
+  @media (max-width: 1100px) and (min-width: 901px) { .media { min-height: 40rem; } }
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .top, .picker, .info { grid-column: 1; padding-inline: var(--gutter); }
+    .top { padding-top: .5rem; } .top .lead { margin-bottom: 1.25rem; }
+    .piece { grid-template-columns: minmax(0, 1fr); } .media { grid-column: 1; }
+    :global(.js) .top { grid-row: 1; } :global(.js) .media { grid-row: 2; } :global(.js) .picker { grid-row: 3; } :global(.js) .info { grid-row: 4; }
+    .stage { grid-template-rows: none; }
+    .media { min-height: 0; } .media figure:first-child { height: 92vw; max-height: 34rem; } .media .main.photo { min-height: 0; }
+    .ballpoint-pens .media { height: 116vw; max-height: 40rem; } .ballpoint-pens .media figure:first-child { height: auto; max-height: none; }
+    .media figure:not(:first-child) { height: 44vw; }
+    .n2 { grid-template-columns: 1.6fr 1fr; } .n2 figure:first-child { height: 76vw; } .n2 figure:first-child :global(img) { padding: 1rem; } .n2 figure:not(:first-child) { height: auto; } .n2 .open :global(img) { padding: .5rem; }
+    figcaption { padding-inline: .7rem .5rem; font-size: .8125rem; }
+    .n1 figure:first-child { height: 70vw; }
+    .picker ul { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding: var(--gutter); padding-bottom: .5rem; } .picker li { flex: 0 0 5.6rem; }
+    .vid button { display: grid; gap: .75rem; justify-items: start; } .vid button span { position: static; }
+    .facts, .tail { grid-template-columns: 1fr; } .story, .story.tall { grid-template-columns: 1fr; }
+    .story div { padding: 2rem var(--gutter) 3rem; } .story.tall :global(img) { aspect-ratio: 4 / 3; object-position: 50% 80%; }
+    .facts dl > div { grid-template-columns: 8rem 1fr; gap: 1rem; }
+  }
+</style>

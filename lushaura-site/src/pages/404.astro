@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base lang="en" path="/" title="Page not found | LUSHAURA" description="This page does not exist. Go back to the LUSHAURA home page." noindex>
+  <div class="wrap page">
+    <section><h1>This page isn’t here.</h1><p>The address may have changed.</p><a class="btn" href="/">Go to the home page</a></section>
+    <section lang="ja"><h2>ページが見つかりません。</h2><p>アドレスが変わった可能性があります。</p><a class="btn" href="/ja/">ホームへ戻る</a></section>
+  </div>
+</Base>
+<style>.page { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding-block: var(--band); align-items: end; } section { display: grid; gap: 1.25rem; justify-items: start; } h1 { font-size: var(--h2); } h2 { font-weight: 600; font-size: 1.9rem; line-height: 1.4; } @media (max-width: 820px) { .page { grid-template-columns: 1fr; } }</style>

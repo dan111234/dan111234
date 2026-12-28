@@ -1,0 +1,77 @@
+@font-face { font-family: 'Caslon Display'; src: url('../assets/fonts/caslon-display.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Hanken'; src: url('../assets/fonts/hanken.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JP Serif'; src: url('../assets/fonts/jp-serif-600.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+A1-B6, U+B8-D6, U+D8-2012, U+2015-2018, U+201A-201B, U+201E-FFFF; }
+@font-face { font-family: 'JP Serif'; src: url('../assets/fonts/jp-serif-latin-600.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+20-7E, U+B7, U+D7, U+2013-2014, U+2019, U+201C-201D; }
+@font-face { font-family: 'JP Sans'; src: url('../assets/fonts/jp-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+A1-B6, U+B8-D6, U+D8-2012, U+2015-2018, U+201A-201B, U+201E-FFFF; }
+@font-face { font-family: 'JP Sans'; src: url('../assets/fonts/jp-sans-latin-400.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+20-7E, U+B7, U+D7, U+2013-2014, U+2019, U+201C-201D; }
+@font-face { font-family: 'JP Sans'; src: url('../assets/fonts/jp-sans-700.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+A1-B6, U+B8-D6, U+D8-2012, U+2015-2018, U+201A-201B, U+201E-FFFF; }
+@font-face { font-family: 'JP Sans'; src: url('../assets/fonts/jp-sans-latin-700.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+20-7E, U+B7, U+D7, U+2013-2014, U+2019, U+201C-201D; }
+@font-face { font-family: 'Wordmark'; src: url('../assets/fonts/wordmark.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+:root {
+  --shell: #f4f5f2; --ink: #1b1c1e; --ground: #121315; --sand: #d8bc9e; --abalone: #256e75; --plum: #7a3e6d; --muted: #5e6166;
+  --tile: #e7e9e5; --rule: #cfd2cd;
+  --on-ground: #eceee9; --on-ground-muted: #a7aab0;
+  --display: 'Caslon Display', 'Times New Roman', serif;
+  --body: 'Hanken', system-ui, sans-serif;
+  --strong: 600;
+  --gutter: clamp(1.25rem, 4.6vw, 4.5rem);
+  --max: 90rem;
+  --h1: clamp(2.5rem, 6vw, 5.25rem);
+  --h2: clamp(2rem, 4.2vw, 3.5rem);
+  --h3: clamp(1.45rem, 2.1vw, 1.9rem);
+  --band: clamp(4rem, 9vw, 8rem);
+}
+:lang(ja) { --display: 'JP Serif', 'Hiragino Mincho ProN', 'Yu Mincho', serif; --body: 'JP Sans', 'Hiragino Sans', 'Yu Gothic', sans-serif; --strong: 700; }
+html:lang(ja) { --h1: clamp(2.05rem, 4.9vw, 4.3rem); --h2: clamp(1.65rem, 3.3vw, 2.75rem); --h3: clamp(1.2rem, 1.7vw, 1.5rem); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
+body { margin: 0; background: var(--shell); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); overflow-x: clip; }
+html:lang(ja) body { line-height: 1.8; word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.04; letter-spacing: -0.005em; text-wrap: balance; }
+html:lang(ja) :is(h1, h2, h3) { font-weight: 600; line-height: 1.36; letter-spacing: 0.01em; }
+h1 { font-size: var(--h1); } h2 { font-size: var(--h2); } h3 { font-size: var(--h3); line-height: 1.15; }
+p { text-wrap: pretty; max-width: 36em; }
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--abalone); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+strong, b { font-weight: var(--strong); }
+:focus-visible { outline: 3px solid var(--abalone); outline-offset: 3px; border-radius: 1px; }
+.on-ground :focus-visible, .on-ground:focus-visible { outline-color: #fff; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.band { padding-block: var(--band); }
+.lead { font-size: 1.1875rem; line-height: 1.55; }
+html:lang(ja) .lead { font-size: 1.0625rem; line-height: 1.9; }
+.muted { color: var(--muted); }
+.on-ground { background: var(--ground); color: var(--on-ground); }
+.on-ground a { color: inherit; }
+.on-ground .muted { color: var(--on-ground-muted); }
+.on-sand { background: var(--sand); }
+.on-sand a:not(.btn) { color: var(--ink); }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 50; background: var(--ink); color: #fff; padding: .8rem 1.2rem; }
+.skip:focus { top: 1rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.6rem; background: var(--abalone); color: #fff; font-weight: var(--strong); text-decoration: none; border-radius: 2px; transition: background-color .15s; }
+.btn:hover { background: #1b565c; }
+.link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: var(--strong); }
+
+/* 지나가는 빛: 사진 위에 흰빛 한 줄기만 얹는다. 사진 픽셀은 건드리지 않는다. */
+.lit { position: relative; }
+/* picture 를 display: contents 로 쓸 때 source 가 빈 칸을 차지하지 않게 */
+source { display: none; }
+.nb { white-space: nowrap; }
+.beam { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: soft-light; }
+.beam::after { content: ''; position: absolute; inset: -10% -60%;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / .35) 45%, rgb(255 255 255 / .95) 50%, rgb(255 255 255 / .35) 55%, transparent 62%);
+  transform: translateX(var(--light, 8%)); }
+
+@media (prefers-reduced-motion: no-preference) { html:focus-within { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation: none !important; } }

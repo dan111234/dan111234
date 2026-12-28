@@ -1,0 +1,12 @@
+---
+import type { Lang } from '../i18n';
+import { ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang]; const p = t.privacy;
+---
+<Base lang={lang} path="/privacy/" title={p.title} description={p.description} crumbs={[{ name: t.nav.privacy, path: '/privacy/' }]}>
+  <div class="wrap page"><h1>{p.h1}</h1>{p.body.map((b) => <p>{b}</p>)}</div>
+</Base>
+<style>.page { padding-block: clamp(2.5rem, 5vw, 4.5rem) var(--band); display: grid; gap: 1.25rem; } h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: 1rem; } p { max-width: 40em; }</style>

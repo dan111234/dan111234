@@ -1,0 +1,36 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import { BRAND, CONTACT_EMAIL } from '../config';
+import { familyOrder } from '../data/products';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'ja' : 'en';
+const learn = [['/motifs/', t.nav.motifs], ['/gifts/', t.nav.gifts], ['/about/', t.nav.about], ['/faq/', t.nav.faq], ['/privacy/', t.nav.privacy]] as const;
+---
+<footer class="foot" id="site-links">
+  <div class="wrap cols">
+    <div class="who">
+      <p class="mark">{BRAND}</p>
+      <p>{t.footer.line}</p>
+      <p class="muted">{t.footer.sold}</p>
+    </div>
+    <nav aria-label={t.footer.shop}><h2>{t.footer.shop}</h2><ul>{familyOrder.map((f) => <li><a href={href(lang, `/${f}/`)}>{t.families[f].short}</a></li>)}</ul></nav>
+    <nav aria-label={t.footer.learn}><h2>{t.footer.learn}</h2><ul>
+      {learn.map(([p, n]) => <li><a href={href(lang, p)}>{n}</a></li>)}
+      <li><a href={href(other, path)} lang={other} hreflang={other} data-keep-hash>{t.otherLangName}</a></li>
+      {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{t.footer.contact}</a></li>}
+    </ul></nav>
+  </div>
+</footer>
+<style>
+  .foot { border-top: 1px solid var(--rule); padding-block: 3.5rem; font-size: 1.0625rem; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; }
+  .who p + p { margin-top: .6rem; max-width: 24em; }
+  .mark { font: 600 1.15rem/1 'Wordmark', 'JP Serif', serif; letter-spacing: .3em; padding-block: .3rem .6rem; }
+  h2 { font: var(--strong) 1rem/1.4 var(--body) !important; letter-spacing: 0; margin-bottom: .4rem; }
+  a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr 1fr; } .who { grid-column: 1 / -1; } }
+</style>

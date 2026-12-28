@@ -1,0 +1,68 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import { scaleItems, SCALE_LENGTH_CM as L } from '../data/products';
+import Img from './Img.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const size: Record<string, { en: string; ja: string }> = {
+  'compact-mirrors': { en: '2.4 × 2.6 in|6 × 6.5 cm', ja: '約6 × 6.5 cm' },
+  'ballpoint-pens': { en: '5.1 in long|13 cm', ja: '長さ 約13 cm' },
+  'jewelry-boxes': { en: '5.5 × 2.8 × 2.8 in|14 × 7 × 7 cm', ja: '約14 × 7 × 7 cm' },
+  'business-card-holders': { en: '3.6 × 2.2 in|9.2 × 5.7 cm', ja: '約9.2 × 5.7 cm' },
+  'card-cases': { en: '3.7 × 2.4 in|9.5 × 6 cm', ja: '約9.5 × 6 cm' },
+};
+// 모든 제품에 같은 --u(1cm 의 화면 길이)를 쓴다. 사진 여백까지 포함한 폭을 cm 로 환산한다.
+const items = scaleItems.map((s) => {
+  const cmPerPx = s.cm / (s.ref[1] - s.ref[0]);
+  const left = s.axis === 'x' ? s.start - s.ref[0] * cmPerPx : s.start;
+  const drop = s.axis === 'y' ? (s.img[1] - s.ref[1]) * cmPerPx : 6 * cmPerPx;
+  return { ...s, wCm: s.img[0] * cmPerPx, left, drop, center: s.axis === 'x' ? s.start + s.cm / 2 : s.start + (s.img[0] * cmPerPx) / 2 };
+});
+const inches = Math.floor(L / 2.54);
+---
+<div class="scroller" role="region" aria-label={t.home.sizeRegion} tabindex="0">
+  <div class="stage" style={`--len:${L}`}>
+    <ul class="items">
+      {items.map((s) => (
+        <li>
+          <a href={href(lang, `/${s.family}/`)} data-scale={s.family} data-cm={s.cm} data-axis={s.axis} data-ref={((s.ref[1] - s.ref[0]) / (s.axis === 'x' ? s.img[0] : s.img[1])).toFixed(5)}>
+            <span class="pic" style={`left:calc(var(--u)*${s.left.toFixed(3)});width:calc(var(--u)*${s.wCm.toFixed(3)});bottom:calc(var(--u)*${(-s.drop).toFixed(3)})`}>
+              <Img src={s.src} alt="" widths={s.axis === 'y' ? [122] : [240, 480, 760]} sizes={`${Math.round(s.wCm * 27)}px`} />
+            </span>
+            <span class="tag" style={`left:calc(var(--u)*${(s.axis === 'x' ? s.start : s.start - 1.6).toFixed(2)});--w:${s.axis === 'x' ? s.cm + 1.5 : 5.2}`}>
+              <b>{t.families[s.family].short}</b>
+              {size[s.family][lang].split('|').map((x) => <span>{x}</span>)}
+              {s.family === 'jewelry-boxes' && <span>{t.home.sizeOpenNote}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <svg class="ruler" viewBox={`0 0 ${L * 10} 44`} aria-hidden="true">
+      <path d={`M0 .5H${L * 10}`} />
+      {Array.from({ length: L + 1 }, (_, i) => <path d={`M${i * 10} 0v${i % 5 === 0 ? 11 : 6}`} />)}
+      {Array.from({ length: Math.floor(L / 5) + 1 }, (_, i) => <text x={i * 50 + 2.5} y="18">{i * 5}{i === 0 ? ' cm' : ''}</text>)}
+      <path d={`M0 26.5H${L * 10}`} />
+      {Array.from({ length: inches * 2 + 1 }, (_, i) => <path d={`M${i * 12.7} 26v${i % 2 === 0 ? 8 : 4}`} />)}
+      {Array.from({ length: Math.floor(inches / 2) + 1 }, (_, i) => <text x={i * 50.8 + 2.5} y="41">{i * 2}{i === 0 ? ' in' : ''}</text>)}
+    </svg>
+  </div>
+</div>
+<style>
+  .scroller { overflow-x: auto; overscroll-behavior-x: contain; padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); scrollbar-width: thin; }
+  .stage { --u: clamp(19px, calc((min(100vw, 90rem) - 2 * var(--gutter)) / var(--len)), 27px); width: calc(var(--u) * var(--len)); padding-bottom: 1.5rem; }
+  .items { position: relative; height: calc(var(--u) * 14); }
+  .items li { position: static; }
+  a { color: var(--ink); text-decoration: none; }
+  .pic { position: absolute; }
+  .pic :global(img) { width: 100%; max-width: none; }
+  .tag { position: absolute; top: calc(100% + var(--u) * 5.2); width: calc(var(--u) * var(--w)); display: grid; font-size: .9375rem; line-height: 1.4; }
+  .tag b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+  a:hover .tag b { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: none; } a:focus-visible .pic, a:focus-visible .tag { outline: 3px solid var(--abalone); outline-offset: 4px; }
+  .ruler { display: block; width: 100%; height: auto; margin-bottom: 7.5rem; overflow: visible; }
+  .ruler path { stroke: var(--ink); stroke-width: .6; fill: none; }
+  .ruler text { font: 400 6px var(--body); fill: var(--muted); }
+</style>

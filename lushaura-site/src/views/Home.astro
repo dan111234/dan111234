@@ -1,0 +1,120 @@
+---
+import type { ImageMetadata } from "astro";
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { asset } from '../data/assets';
+import { giftPicks } from '../data/gifts';
+import { familyOrder } from '../data/products';
+import { SITE_URL } from '../config';
+import Img from '../components/Img.astro';
+import MotifWall from '../components/MotifWall.astro';
+import Scale from '../components/Scale.astro';
+import Picks from '../components/Picks.astro';
+import Where from '../components/Where.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang]; const h = t.home;
+const wide = asset('scenes/hero'); const tall = asset('scenes/hero-mobile');
+const set = async (src: ImageMetadata, format: 'avif' | 'webp', widths: number[], quality: number) => (await getImage({ src, format, widths, quality })).srcSet.attribute;
+const [wa, ww, ta, tw] = await Promise.all([set(wide, 'avif', [1024, 1536], 60), set(wide, 'webp', [1024, 1536], 74), set(tall, 'avif', [480, 780, 1084], 50), set(tall, 'webp', [480, 780, 1084], 66)]);
+const fallback = await getImage({ src: wide, format: 'webp', width: 1536, quality: 74 });
+const itemList = { '@type': 'ItemList', name: h.sizeTitle, itemListElement: familyOrder.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: t.families[f].name, url: new URL(href(lang, `/${f}/`), SITE_URL).href })) };
+---
+<Base lang={lang} path="/" title={h.title} description={h.description} overlay jsonLd={[itemList]}>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" media="(max-width: 820px)" imagesrcset={ta} imagesizes="100vw" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" media="(min-width: 821px)" imagesrcset={wa} imagesizes="100vw" fetchpriority="high" />
+  </Fragment>
+  <section class="hero">
+    <div class="copy">
+      <h1>{h.h1}</h1>
+      <p class="lead">{h.lead}</p>
+      <div class="acts"><a class="btn" href={href(lang, '/motifs/')}>{h.cta}</a><a class="link" href="#pieces">{h.cta2}</a></div>
+    </div>
+    <div class="photo lit" data-light>
+      <picture>
+        <source media="(max-width: 820px)" type="image/avif" srcset={ta} sizes="100vw" width={tall.width} height={tall.height} />
+        <source media="(max-width: 820px)" type="image/webp" srcset={tw} sizes="100vw" width={tall.width} height={tall.height} />
+        <source type="image/avif" srcset={wa} sizes="100vw" />
+        <source type="image/webp" srcset={ww} sizes="100vw" />
+        <img src={fallback.src} alt={h.heroAlt} width={wide.width} height={wide.height} fetchpriority="high" decoding="async" />
+      </picture>
+      <span class="beam"></span>
+    </div>
+  </section>
+
+  <section class="on-ground band">
+    <div class="wrap">
+      <div class="intro"><h2>{h.motifTitle}</h2><p class="lead">{h.motifLead}</p></div>
+      <MotifWall lang={lang} />
+    </div>
+  </section>
+
+  <section class="band size" id="pieces">
+    <div class="wrap intro"><h2>{h.sizeTitle}</h2><p class="lead">{h.sizeLead}</p></div>
+    <Scale lang={lang} />
+  </section>
+
+  <section class="shell">
+    <div class="pic"><Img src="scenes/shell" alt={h.shellAlt} widths={[640, 1024, 1536]} sizes="100vw" /></div>
+    <div class="wrap txt">
+      <h2>{h.shellTitle}</h2>
+      <div>
+        <p class="lead">{h.shellLead}</p>
+        <p>{h.shellHonest}</p>
+        <a class="link" href={href(lang, '/about/')}>{h.shellLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-sand gifts">
+    <div class="txt">
+      <h2>{h.giftTitle}</h2>
+      <ul class="occ">{t.occasions.map((o, i) => <li><h3>{o.name}</h3><Picks lang={lang} picks={giftPicks[i]} plain /></li>)}</ul>
+      <a class="link" href={href(lang, '/gifts/')}>{h.giftLink}</a>
+    </div>
+    <div class="pic"><Img src="scenes/gift" alt={h.giftAlt} widths={[640, 1024, 1536]} sizes="(max-width: 820px) 100vw, 50vw" /></div>
+  </section>
+
+  <Where lang={lang} />
+</Base>
+<style>
+  .hero { position: relative; display: grid; min-height: min(56.25rem, 100svh); overflow: hidden; background: #c9a78a; }
+  .copy { position: relative; z-index: 2; align-self: center; padding: 6.5rem 0 3rem max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); width: 39vw; }
+  :global(html:lang(ja)) .copy { width: 41vw; }
+  .copy h1 { text-wrap: initial; }
+  .copy .lead { margin-top: 1.6rem; max-width: 21em; }
+  :global(html:lang(ja)) .copy .lead { max-width: 19em; }
+  .acts { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; margin-top: 2rem; }
+  .acts .link { color: var(--ink); }
+  /* 사진을 오른쪽으로 밀어 글자 자리를 만들고, 왼쪽 끝은 같은 모래색으로 이어 준다 */
+  .photo { position: absolute; inset: 0 0 0 12vw; top: 2.25rem; mask-image: linear-gradient(90deg, transparent, #000 22vw), linear-gradient(transparent, #000 5rem); mask-composite: intersect; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 45%; }
+  .intro { max-width: var(--max); margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .intro .lead { margin-top: 1.25rem; }
+  .size { overflow: hidden; } .size .intro { margin-bottom: 0; }
+
+  .shell .pic :global(img) { width: 100%; aspect-ratio: 2.35; object-fit: cover; object-position: 50% 42%; }
+  .shell .txt { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem clamp(2rem, 6vw, 6rem); padding-block: clamp(2.5rem, 5vw, 4rem) var(--band); }
+  .shell .txt div { display: grid; gap: 1.1rem; }
+
+  .gifts { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .gifts .txt { padding: var(--band) clamp(2rem, 5vw, 5rem) var(--band) max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
+  .gifts .pic { position: relative; } .gifts .pic :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
+  .occ { margin-block: 2.25rem 1.25rem; }
+  .occ > li { border-top: 1px solid rgb(27 28 30 / .28); padding-block: .85rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  .gifts h3 { padding-top: .5rem; }
+
+  @media (max-width: 820px) {
+    .hero { min-height: 0; background: #cdaa8c; }
+    .copy, :global(html:lang(ja)) .copy { width: auto; padding: 5.75rem var(--gutter) 1.75rem; }
+    .copy .lead { margin-top: 1rem; } .acts { margin-top: 1.4rem; }
+    .photo { position: relative; inset: auto; mask-image: linear-gradient(transparent, #000 14%); }
+    .photo img { object-position: 50% 50%; height: auto; }
+    .shell .txt, .gifts { grid-template-columns: 1fr; }
+    .shell .pic :global(img) { aspect-ratio: 3 / 2; }
+    .gifts .txt { padding: 3.5rem var(--gutter); } .gifts .pic { order: -1; } .gifts .pic :global(img) { position: static; aspect-ratio: 4 / 3; }
+  }
+</style>

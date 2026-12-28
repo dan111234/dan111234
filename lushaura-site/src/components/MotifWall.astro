@@ -1,0 +1,39 @@
+---
+import type { Lang } from '../i18n';
+import { href } from '../i18n';
+import { motifs } from '../data/motifs';
+import Img from './Img.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<ul class="wall">
+  {motifs.map((m) => (
+    <li class={`m-${m.id} ${m.image.shape}`}>
+      <a href={href(lang, `/motifs/#${m.id}`)}>
+        <Img src={m.image.src} alt={m.image.alt[lang]} widths={[360, 480, 760, 1064]} sizes={m.image.shape === 'panel' ? '(max-width: 820px) 92vw, 46vw' : '(max-width: 820px) 46vw, 24vw'} />
+        <span class="name">{m.name[lang]}</span>
+        <span class="muted">{m.meaning[lang]}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .wall { display: grid; grid-template-columns: repeat(24, 1fr); column-gap: clamp(1rem, 2vw, 2rem); row-gap: clamp(3rem, 6vw, 5.5rem); align-items: end; }
+  .m-crane { grid-column: 1 / 14; } .m-dragon { grid-column: 14 / 25; align-self: end; }
+  .m-plum { grid-column: 1 / 7; } .m-longlife { grid-column: 7 / 19; } .m-butterfly { grid-column: 19 / 25; }
+  .m-peony { grid-column: 1 / 11; } .m-garden { grid-column: 11 / 17; } .m-scroll { grid-column: 17 / 25; }
+  a { display: block; text-decoration: none; }
+  .wall :global(img) { width: 100%; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  /* 검은 판 사진은 바탕의 검정과 이어지게 한다(밝은 픽셀만 보이고 색은 그대로) */
+  .panel :global(img) { mix-blend-mode: lighten; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+  .name { display: block; font: 400 clamp(1.45rem, 2.1vw, 2rem)/1.15 var(--display); margin-top: 1rem; }
+  :global(html:lang(ja)) .name { font-weight: 600; font-size: clamp(1.2rem, 1.7vw, 1.55rem); }
+  a > .muted { display: block; margin-top: .2rem; }
+  a:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  @media (max-width: 820px) {
+    .wall { grid-template-columns: 1fr 1fr; row-gap: 2.75rem; }
+    .panel { grid-column: 1 / -1; } .round { grid-column: auto; align-self: start; }
+    .m-crane { order: 1; } .m-plum { order: 2; } .m-butterfly { order: 3; } .m-dragon { order: 4; } .m-peony { order: 5; } .m-longlife { order: 6; } .m-garden { order: 7; } .m-scroll { order: 8; grid-column: auto; align-self: start; }
+    .m-scroll :global(img) { aspect-ratio: 1034 / 1125; object-fit: cover; }
+  }
+</style>

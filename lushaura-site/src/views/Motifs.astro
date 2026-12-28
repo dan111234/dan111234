@@ -1,0 +1,57 @@
+---
+import type { Lang } from '../i18n';
+import { ui, href } from '../i18n';
+import Base from '../layouts/Base.astro';
+import { motifs } from '../data/motifs';
+import { byMotif } from '../data/products';
+import { SITE_URL } from '../config';
+import Img from '../components/Img.astro';
+import Picks from '../components/Picks.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang]; const m = t.motifs;
+const list = { '@type': 'ItemList', name: m.h1, itemListElement: motifs.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name[lang], url: new URL(`${href(lang, '/motifs/')}#${x.id}`, SITE_URL).href })) };
+---
+<Base lang={lang} path="/motifs/" title={m.title} description={m.description} crumbs={[{ name: t.nav.motifs, path: '/motifs/' }]} jsonLd={[list]}>
+  <div class="on-ground page">
+    <div class="wrap head">
+      <h1>{m.h1}</h1>
+      <p class="lead mouse">{m.lead}</p><p class="lead touch">{m.leadTouch}</p>
+      <nav aria-label={m.jump}><ul>{motifs.map((x) => <li><a href={`#${x.id}`}>{x.name[lang]}</a></li>)}</ul></nav>
+    </div>
+    {motifs.map((x, i) => (
+      <section id={x.id} class:list={['wrap', 'motif', x.image.shape, `i${i % 2}`]}>
+        <div class="pic"><div class="lit" data-light><Img src={x.image.src} alt={x.image.alt[lang]} widths={[480, 768, 1254, 1618]} sizes={x.image.shape === 'panel' ? '(max-width: 820px) 100vw, 60vw' : '(max-width: 820px) 80vw, 36vw'} eager={i === 0} /><span class="beam"></span></div></div>
+        <div class="txt">
+          <h2>{x.name[lang]}</h2>
+          <p class="wish">{x.meaning[lang]}</p>
+          <h3>{m.pieces}</h3>
+          <Picks lang={lang} picks={byMotif(x.id).map((p) => ({ sku: p.sku }))} />
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .page { padding-bottom: var(--band); }
+  .head { padding-block: clamp(2.5rem, 6vw, 5rem) 0; }
+  .head .lead { margin-top: 1.25rem; } .touch { display: none; }
+  @media (hover: none) { .touch { display: block; } .mouse { display: none; } }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 2rem; border-block: 1px solid #34363a; padding-block: .4rem; }
+  nav a { min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: none; } nav a:hover { text-decoration: underline; }
+  .motif { display: grid; grid-template-columns: 62fr 38fr; gap: clamp(1.75rem, 5vw, 5rem); align-items: center; padding-top: clamp(4rem, 9vw, 8.5rem); scroll-margin-top: -2rem; }
+  .motif.round { grid-template-columns: 46fr 54fr; }
+  .i1 .pic { order: 2; } .motif.i1.panel { grid-template-columns: 38fr 62fr; } .motif.i1.round { grid-template-columns: 54fr 46fr; }
+  .pic :global(img) { width: 100%; }
+  .panel .lit { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+  .panel .pic { mix-blend-mode: lighten; }
+  .round .lit { max-width: 32rem; margin-inline: auto; }
+  /* 손거울은 자개가 보이는 원 안에서만 빛이 움직인다 */
+  .round .beam { inset: 12.6% 9% 11.6% 9%; border-radius: 50%; }
+  h2 { font-size: clamp(2.4rem, 4.6vw, 4rem); } :global(html:lang(ja)) h2 { font-size: clamp(2rem, 3.6vw, 3.1rem); }
+  .wish { font-size: 1.25rem; margin-top: .6rem; }
+  h3 { font: var(--strong) 1rem/1.4 var(--body) !important; color: var(--on-ground-muted); margin: 2rem 0 .75rem; }
+  .txt :global(.picks) { flex-direction: column; gap: .35rem; }
+  .txt :global(.picks:has(li:nth-child(6))) { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 1.25rem; }
+  @media (max-width: 820px) { .motif, .motif.round, .motif.i1.panel, .motif.i1.round { grid-template-columns: minmax(0, 1fr); } .i1 .pic { order: 0; } .round .lit { max-width: 78vw; margin: 0; } .txt :global(.picks:has(li:nth-child(6))) { grid-template-columns: 1fr; } }
+</style>
